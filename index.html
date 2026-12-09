@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -127,7 +127,6 @@
                     <option value="repotenciar">⚡ Repotenciar Tienda</option>
                     <option value="quiebres">🎯 Quiebres Visuales</option>
                     <option value="supply">📦 Supply-Quiebres</option>
-                    <option value="dashboard">📊 Dashboard</option>
                     <option value="buzon">📥 Buzón de incidencias</option>
                     <option value="resetclave">🔑 Resetear contraseña</option>
                     <option value="usuarios">👤 Usuarios</option>
@@ -147,10 +146,6 @@
                     <button type="button" data-nav="supply" onclick="seleccionarNavERP('supply')" class="erp-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer text-left">
                         <span class="text-sm">📦</span>
                         <span>Supply-Quiebres</span>
-                    </button>
-                    <button type="button" data-nav="dashboard" onclick="seleccionarNavERP('dashboard')" class="erp-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer text-left">
-                        <span class="text-sm">📊</span>
-                        <span>Dashboard</span>
                     </button>
                     <button type="button" data-nav="buzon" onclick="seleccionarNavERP('buzon')" class="erp-nav-item flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer text-left">
                         <span class="flex items-center gap-3"><span class="text-sm">✉️</span><span>Buzón de Incidencias</span></span>
@@ -203,141 +198,87 @@
 
             <div class="p-4 md:p-6 space-y-6 flex-1 overflow-y-auto">
 
-                <!-- TARJETAS COMPACTAS DE INGESTA DE ARCHIVOS -->
-                <div id="gridTarjetasExcel" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- TARJETAS COMPACTAS DE INGESTA DE ARCHIVOS (4 BLOQUES COMPRIMIDOS) -->
+                <div id="gridTarjetasExcel" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                     
-                    <!-- TARJETA CAJAS_TIENDA -->
-                    <div id="cardCajasTienda" class="bg-white p-4 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-promart transition cursor-pointer relative group flex flex-col justify-between">
-                        <button type="button" onclick="eliminarData('cajas', event)" title="Limpiar base" class="absolute top-2.5 right-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-6 h-6 flex items-center justify-center text-xs transition z-30">✕</button>
-                        <div class="flex items-start justify-between pr-6 pointer-events-none">
+                    <!-- 1. TARJETA CAJAS_TIENDA -->
+                    <div id="cardCajasTienda" class="bg-white p-3 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-promart transition cursor-pointer relative group flex flex-col justify-between">
+                        <button type="button" onclick="eliminarData('cajas', event)" title="Limpiar base" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-5 h-5 flex items-center justify-center text-[11px] transition z-30">✕</button>
+                        <div class="flex items-start justify-between pr-5 pointer-events-none">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm tracking-tight">Cajas_Tienda</h3>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Reserva en almacén</p>
+                                <h3 class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">Cajas_Tienda</h3>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Reserva en almacén</p>
                             </div>
-                            <span class="bg-emerald-50 text-emerald-600 border border-emerald-200 p-2 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                            <span class="bg-emerald-50 text-emerald-600 border border-emerald-200 p-1.5 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
                             </span>
                         </div>
                         <input type="file" id="fileData1" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarData1()"/>
-                        <p id="statusData1" class="text-[11px] text-red-500 mt-3 font-semibold pointer-events-none truncate">⚠️ Conectando base de datos...</p>
+                        <p id="statusData1" class="text-[10px] text-red-500 mt-2 font-semibold pointer-events-none truncate">⚠️ Conectando base de datos...</p>
                     </div>
 
-                    <!-- TARJETA JSATÉLITE -->
-                    <div id="cardJSatelite" class="bg-white p-4 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-blue-500 transition cursor-pointer relative group flex flex-col justify-between">
-                        <button type="button" onclick="eliminarData('satelite', event)" title="Limpiar ruta" class="absolute top-2.5 right-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-6 h-6 flex items-center justify-center text-xs transition z-30">✕</button>
-                        <div class="flex items-start justify-between pr-6 pointer-events-none">
+                    <!-- 2. TARJETA JSATÉLITE -->
+                    <div id="cardJSatelite" class="bg-white p-3 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-blue-500 transition cursor-pointer relative group flex flex-col justify-between">
+                        <button type="button" onclick="eliminarData('satelite', event)" title="Limpiar ruta" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-5 h-5 flex items-center justify-center text-[11px] transition z-30">✕</button>
+                        <div class="flex items-start justify-between pr-5 pointer-events-none">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm tracking-tight">JSatélite</h3>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Quiebres escaneados</p>
+                                <h3 class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">JSatélite</h3>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Quiebres escaneados</p>
                             </div>
-                            <span class="bg-blue-50 text-blue-600 border border-blue-200 p-2 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                            <span class="bg-blue-50 text-blue-600 border border-blue-200 p-1.5 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
                             </span>
                         </div>
                         <input type="file" id="fileJSatelite" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarJ_Satelite()"/>
-                        <p id="statusJSatelite" class="text-[11px] text-slate-400 mt-3 font-medium pointer-events-none truncate">Esperando archivo Jsatélite...</p>
+                        <p id="statusJSatelite" class="text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate">Esperando archivo Jsatélite...</p>
                     </div>
 
-                    <!-- TARJETA DETALLE REPOSICIÓN -->
-                    <div id="cardDetalleReposicion" class="bg-white p-4 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-purple-500 transition cursor-pointer relative group flex flex-col justify-between">
-                        <button type="button" onclick="eliminarData('reposicion', event)" title="Limpiar informe" class="absolute top-2.5 right-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-6 h-6 flex items-center justify-center text-xs transition z-30">✕</button>
-                        <div class="flex items-start justify-between pr-6 pointer-events-none">
+                    <!-- 3. TARJETA DETALLE REPOSICIÓN -->
+                    <div id="cardDetalleReposicion" class="bg-white p-3 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-purple-500 transition cursor-pointer relative group flex flex-col justify-between">
+                        <button type="button" onclick="eliminarData('reposicion', event)" title="Limpiar informe" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-5 h-5 flex items-center justify-center text-[11px] transition z-30">✕</button>
+                        <div class="flex items-start justify-between pr-5 pointer-events-none">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm tracking-tight">Detalle_Reposición</h3>
-                                <p class="text-[11px] text-slate-500 mt-0.5">LPNS consumidos</p>
+                                <h3 class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">Detalle_Reposición</h3>
+                                <p class="text-[10px] text-slate-500 mt-0.5">LPNS consumidos</p>
                             </div>
-                            <span class="bg-purple-50 text-purple-600 border border-purple-200 p-2 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                            <span class="bg-purple-50 text-purple-600 border border-purple-200 p-1.5 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
                             </span>
                         </div>
                         <input type="file" id="fileData2" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarData2()"/>
-                        <p id="statusData2" class="text-[11px] text-slate-400 mt-3 font-medium pointer-events-none truncate">Waiting...</p>
+                        <p id="statusData2" class="text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate">Waiting...</p>
                     </div>
 
-                    <!-- TARJETA SUPPLYCHAIN -->
-                    <div id="cardSupplyChain" class="hidden bg-white p-4 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-teal-600 transition cursor-pointer relative group flex flex-col justify-between">
-                        <button type="button" onclick="eliminarData('supply', event)" title="Limpiar Supply" class="absolute top-2.5 right-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-6 h-6 flex items-center justify-center text-xs transition z-30">✕</button>
-                        <div class="flex items-start justify-between pr-6 pointer-events-none">
+                    <!-- 4. TARJETA SCR (REPORTE DE QV - SOLO EN QUIEBRES VISUALES) -->
+                    <div id="cardSCR" class="hidden bg-white p-3 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-amber-500 transition cursor-pointer relative group flex flex-col justify-between">
+                        <button type="button" onclick="eliminarData('scr', event)" title="Limpiar SCR" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-5 h-5 flex items-center justify-center text-[11px] transition z-30">✕</button>
+                        <div class="flex items-start justify-between pr-5 pointer-events-none">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm tracking-tight">SupplyChain</h3>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Recepción de PUERTA</p>
+                                <h3 class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">SCR</h3>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Reporte de SKUS</p>
                             </div>
-                            <span class="bg-teal-50 text-teal-600 border border-teal-200 p-2 rounded-lg">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                            <span class="bg-amber-50 text-amber-600 border border-amber-200 p-1.5 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                            </span>
+                        </div>
+                        <input type="file" id="fileSCR" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarSCR()"/>
+                        <p id="statusSCR" class="text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate">Esperando archivo SCR...</p>
+                    </div>
+
+                    <!-- TARJETA SUPPLYCHAIN (OCULTA SALVO MÓDULO SUPPLY) -->
+                    <div id="cardSupplyChain" class="hidden bg-white p-3 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-teal-600 transition cursor-pointer relative group flex flex-col justify-between">
+                        <button type="button" onclick="eliminarData('supply', event)" title="Limpiar Supply" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-5 h-5 flex items-center justify-center text-[11px] transition z-30">✕</button>
+                        <div class="flex items-start justify-between pr-5 pointer-events-none">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">SupplyChain</h3>
+                                <p class="text-[10px] text-slate-500 mt-0.5">Recepción de PUERTA</p>
+                            </div>
+                            <span class="bg-teal-50 text-teal-600 border border-teal-200 p-1.5 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
                             </span>
                         </div>
                         <input type="file" id="fileSupplyChain" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarSupplyChain()"/>
-                        <p id="statusSupplyChain" class="text-[11px] text-slate-400 mt-3 font-medium pointer-events-none truncate">Esperando archivo SupplyChain...</p>
-                    </div>
-                </div>
-
-                <!-- ================= MÓDULO DASHBOARD EJECUTIVO ================= -->
-                <div id="wrapperModuloDashboardAdmin" class="hidden bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 space-y-6">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4">
-                        <div>
-                            <h3 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-promart"></span>
-                                <span>Seguimiento Semanal de Quiebres</span>
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Comparativa diaria de escaneos y disponibilidad en reserva</p>
-                        </div>
-                        
-                        <div class="flex flex-wrap items-center gap-2">
-                            <div class="relative inline-block text-left w-64">
-                                <button type="button" onclick="alternarMenuDropdownSemanas()" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 flex justify-between items-center focus:outline-none focus:ring-2 focus-promart cursor-pointer transition">
-                                    <span id="lblSemanaSeleccionadaDashboard">Semana Actual</span>
-                                    <svg class="w-4 h-4 text-slate-500 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                    </svg>
-                                </button>
-
-                                <div id="dropdownListaSemanas" class="hidden absolute right-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-56 overflow-y-auto py-1">
-                                    <div id="contenedorCheckboxesSemanas" class="space-y-1 p-1 text-xs"></div>
-                                </div>
-                            </div>
-
-                            <button type="button" onclick="abrirModalEliminarDiaDashboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5">
-                                <span>🗑️</span>
-                                <span>Limpiar Día</span>
-                            </button>
-
-                            <button type="button" onclick="eliminarSemanaSeleccionadaDashboard()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5">
-                                <span>🗑️</span>
-                                <span>Purgar Semana</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="bg-white border border-slate-200 border-l-4 border-l-promart p-5 rounded-xl shadow-2xs flex items-center justify-between">
-                            <div>
-                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Escaneado</span>
-                                <span id="kpiDashboardTotalEscaneado" class="text-3xl font-extrabold font-mono text-slate-900 tabular-nums mt-1.5 block">0</span>
-                                <span class="text-[11px] text-orange-700 font-medium mt-1 inline-block">SKUs registrados en ruta</span>
-                            </div>
-                            <div class="w-12 h-12 bg-orange-50 border border-orange-200/70 text-promart rounded-xl flex items-center justify-center text-xl">📦</div>
-                        </div>
-                        <div class="bg-white border border-slate-200 border-l-4 border-l-emerald-500 p-5 rounded-xl shadow-2xs flex items-center justify-between">
-                            <div>
-                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Con Stock (Reserva)</span>
-                                <span id="kpiDashboardConStock" class="text-3xl font-extrabold font-mono text-emerald-600 tabular-nums mt-1.5 block">0</span>
-                                <span id="kpiDashboardCoberturaPct" class="text-[11px] text-emerald-700 font-semibold mt-1 inline-block">0% cobertura</span>
-                            </div>
-                            <div class="w-12 h-12 bg-emerald-50 border border-emerald-200/70 text-emerald-600 rounded-xl flex items-center justify-center text-xl">🟢</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Desempeño Diario</span>
-                            <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
-                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#ff6e00] inline-block"></span> Total Escaneado</span>
-                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#10b981] inline-block"></span> Con Stock</span>
-                            </div>
-                        </div>
-                        <div class="relative min-h-[330px]">
-                            <canvas id="canvasChartDashboard" class="w-full h-76"></canvas>
-                        </div>
+                        <p id="statusSupplyChain" class="text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate">Esperando archivo SupplyChain...</p>
                     </div>
                 </div>
 
@@ -437,6 +378,18 @@
 
                 <!-- ================= CUADRO REPOTENCIAR TIENDA ================= -->
                 <div id="containerCuadroRepotenciar" class="bg-white rounded-2xl shadow-2xs border border-slate-200 overflow-hidden">
+                    
+                    <!-- PESTAÑAS SUPERIORES DEL MÓDULO REPOTENCIAR TIENDA -->
+                    <div class="px-4 pt-3 border-b border-slate-200 bg-slate-50/70 flex items-center gap-2">
+                        <button type="button" id="tabBtnRepoPrincipal" onclick="cambiarPestanaRepotenciar('principal')" class="px-4 py-2 text-xs font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-promart -mb-px cursor-pointer transition">
+                            Repotenciar Tienda
+                        </button>
+                        <button type="button" id="tabBtnRepoDashboard" onclick="cambiarPestanaRepotenciar('dashboard')" class="px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 -mb-px cursor-pointer transition">
+                            Dashboard
+                        </button>
+                    </div>
+
+                    <div id="panelPestanaRepoPrincipal">
                     <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <select id="filterEstadoRepo" onchange="forzarActualizacionTablaAdmin()" class="bg-white border border-slate-300 text-xs font-semibold text-slate-700 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus-promart cursor-pointer">
@@ -487,60 +440,340 @@
                             </tbody>
                         </table>
                     </div>
+                    </div>
+
+                    <!-- DASHBOARD DE REPOTENCIAR TIENDA (IGUAL A IMAGEN 1 EN BASE A CANTIDAD DE SKUS) -->
+                    <div id="panelPestanaRepoDashboard" class="hidden p-5 md:p-6 bg-white space-y-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-promart"></span>
+                                    <span>Seguimiento Semanal de Quiebres</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Comparativa diaria de escaneos y disponibilidad en reserva (SKUs repotenciados)</p>
+                            </div>
+                            
+                            <div class="flex flex-wrap items-center gap-2">
+                                <div class="relative inline-block text-left w-64">
+                                    <button type="button" onclick="alternarMenuDropdownSemanasRepo()" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 flex justify-between items-center focus:outline-none focus:ring-2 focus-promart cursor-pointer transition">
+                                        <span id="lblSemanaSeleccionadaDashboardRepo">Semana Actual</span>
+                                        <svg class="w-4 h-4 text-slate-500 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                        </svg>
+                                    </button>
+
+                                    <div id="dropdownListaSemanasRepo" class="hidden absolute right-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-56 overflow-y-auto py-1">
+                                        <div id="contenedorCheckboxesSemanasRepo" class="space-y-1 p-1 text-xs"></div>
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="abrirModalEliminarDiaDashboardRepo()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5">
+                                    <span>🗑️</span>
+                                    <span>Limpiar Día</span>
+                                </button>
+
+                                <button type="button" onclick="eliminarSemanaSeleccionadaDashboardRepo()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5">
+                                    <span>🗑️</span>
+                                    <span>Purgar Semana</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white border border-slate-200 border-l-4 border-l-promart p-5 rounded-xl shadow-2xs flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Escaneado</span>
+                                    <span id="kpiDashboardRepoTotalEscaneado" class="text-3xl font-extrabold font-mono text-slate-900 tabular-nums mt-1.5 block">0</span>
+                                    <span class="text-[11px] text-orange-700 font-medium mt-1 inline-block">SKUs escaneados por asistentes</span>
+                                </div>
+                                <div class="w-12 h-12 bg-orange-50 border border-orange-200/70 text-promart rounded-xl flex items-center justify-center text-xl">📦</div>
+                            </div>
+                            <div class="bg-white border border-slate-200 border-l-4 border-l-emerald-500 p-5 rounded-xl shadow-2xs flex items-center justify-between">
+                                <div>
+                                    <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Con Stock (Reserva)</span>
+                                    <span id="kpiDashboardRepoConStock" class="text-3xl font-extrabold font-mono text-emerald-600 tabular-nums mt-1.5 block">0</span>
+                                    <span id="kpiDashboardRepoCoberturaPct" class="text-[11px] text-emerald-700 font-semibold mt-1 inline-block">0% cobertura en reserva</span>
+                                </div>
+                                <div class="w-12 h-12 bg-emerald-50 border border-emerald-200/70 text-emerald-600 rounded-xl flex items-center justify-center text-xl">🟢</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Desempeño Diario</span>
+                                <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#ff6e00] inline-block"></span> Total Escaneado</span>
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#10b981] inline-block"></span> Con Stock</span>
+                                </div>
+                            </div>
+                            <div class="relative min-h-[330px]">
+                                <canvas id="canvasChartDashboardRepo" class="w-full h-76"></canvas>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- ================= CUADRO CUMPLIMIENTO 24H (QUIEBRES VISUALES) ================= -->
+                <!-- ================= CUADRO CUMPLIMIENTO 24H / REPORTE DE SKUS ================= -->
                 <div id="containerCuadroCruceMacropurga" class="hidden bg-white rounded-2xl shadow-2xs border border-slate-200 overflow-hidden">
-                    <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
-                        <div class="flex flex-wrap items-center gap-2.5">
-                            <select id="filterEstadoCumplimiento24" onchange="ejecutarCruceMacroGlobal()" class="bg-white border border-slate-300 text-xs font-semibold text-slate-700 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus-promart cursor-pointer">
-                                <option value="TODOS">Todos</option>
-                                <option value="REPUESTO">Repuesto</option>
-                                <option value="PENDIENTE">Pendiente</option>
-                            </select>
+                    
+                    <!-- PESTAÑAS SUPERIORES DEL MÓDULO -->
+                    <div class="px-4 pt-3 border-b border-slate-200 bg-slate-50/70 flex items-center gap-2">
+                        <button type="button" id="tabBtnCumplimiento24H" onclick="cambiarPestanaQuiebresVisuales('cumplimiento')" class="px-4 py-2 text-xs font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-promart -mb-px cursor-pointer transition">
+                            Cumplimiento 24H
+                        </button>
+                        <button type="button" id="tabBtnReporteSKUS" onclick="cambiarPestanaQuiebresVisuales('reporte_skus')" class="px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 -mb-px cursor-pointer transition">
+                            Reporte de SKUS
+                        </button>
+                        <button type="button" id="tabBtnDashboardQV" onclick="cambiarPestanaQuiebresVisuales('dashboard')" class="px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 -mb-px cursor-pointer transition">
+                            Dashboard
+                        </button>
+                    </div>
 
-                            <div class="flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1 rounded-lg">
-                                <input type="date" id="inputFechaProcesoQuiebres" onchange="ejecutarCruceMacroGlobal()" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+                    <!-- PESTAÑA 1: CUMPLIMIENTO 24H -->
+                    <div id="panelPestanaCumplimiento24H">
+                        <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <select id="filterEstadoCumplimiento24" onchange="ejecutarCruceMacroGlobal()" class="bg-white border border-slate-300 text-xs font-semibold text-slate-700 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus-promart cursor-pointer">
+                                    <option value="TODOS">Todos</option>
+                                    <option value="REPUESTO">Repuesto</option>
+                                    <option value="PENDIENTE">Pendiente</option>
+                                </select>
+
+                                <div class="flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1 rounded-lg">
+                                    <input type="date" id="inputFechaProcesoQuiebres" onchange="ejecutarCruceMacroGlobal()" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+                                </div>
+
+                                <span class="bg-blue-50 text-blue-700 border border-blue-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
+                                    SKUs con Stock: <b id="boxSkusStockCumplimiento" class="font-mono font-bold">0</b>
+                                </span>
+                                <span class="bg-red-50 text-red-600 border border-red-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
+                                    Por reponer: <b id="boxPorReponerCumplimiento" class="font-mono font-bold">0</b>
+                                </span>
+                            </div>
+                            
+                            <div class="flex items-center gap-2">
+                                <button onclick="descargarExcelGenerico(prepararDataExcelCumplimiento24(), 'Reporte_Cumplimiento_24H.xlsx', 'Cumplimiento24H')" class="bg-promart hover:bg-promart-dark text-white font-semibold py-1.5 px-3.5 rounded-lg text-xs transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
+                                    <span>Descargar Excel</span>
+                                </button>
+                                <button onclick="eliminarData('satelite_vista', event)" class="bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-semibold py-1.5 px-3 rounded-lg text-xs transition cursor-pointer">
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto max-h-[460px] overflow-y-auto w-full">
+                            <table class="min-w-[1150px] w-full text-left border-collapse">
+                                <thead class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold tracking-wider sticky top-0 z-10 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-3.5 py-3">SKU</th>
+                                        <th class="px-3.5 py-3">LPN</th>
+                                        <th class="px-3.5 py-3">UBICACIÓN</th>
+                                        <th class="px-3.5 py-3">DESCRIPCIÓN</th>
+                                        <th class="px-3.5 py-3">ÁREA</th>
+                                        <th class="px-5 py-3 text-right min-w-[85px]">CANT</th>
+                                        <th class="px-3.5 py-3 text-center">FV</th>
+                                        <th class="px-3.5 py-3 text-center">ESTADO</th>
+                                        <th class="px-3.5 py-3 text-center">LPN CONSUMIDO</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaMacroGlobalBody" class="divide-y divide-slate-100 text-slate-700 text-xs whitespace-nowrap">
+                                    <tr><td colspan="9" class="px-4 py-8 text-center italic text-slate-400">Cargue el archivo JSatélite para generar la lista de quiebres...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA 2: REPORTE DE SKUS (DASHBOARD EJECUTIVO DE 4 OPCIONES + EXCEL MULTI-HOJA) -->
+                    <div id="panelPestanaReporteSKUS" class="hidden p-4 md:p-5 space-y-5 bg-slate-50/40">
+                        
+                        <!-- BOTÓN DESCARGAR EXCEL A LA DERECHA SIN CAJA/RECTÁNGULO CONTENEDOR -->
+                        <div class="flex items-center justify-end">
+                            <button type="button" onclick="descargarExcelReporteSKUSMultiHoja()" class="bg-promart hover:bg-promart-dark text-white font-semibold py-2 px-4 rounded-lg text-xs transition shadow-2xs shrink-0 cursor-pointer">
+                                Descargar Excel
+                            </button>
+                        </div>
+
+                        <!-- 4 CUADROS ESTILO TARJETA DE LA ÚLTIMA FOTO -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 max-w-4xl mx-auto">
+                            <div onclick="seleccionarOpcionReporteSKUS('SCR_OC')" id="btnCardOpcionSCR_OC" class="cursor-pointer rounded-[26px] px-4 py-3.5 border-[1.5px] border-slate-900 bg-[#f8f9fa] hover:bg-white shadow-2xs transition flex flex-col justify-between min-h-[104px]">
+                                <div class="text-xs sm:text-[13px] font-medium text-slate-900 leading-snug text-left">SCR_OC</div>
+                                <div class="text-2xl sm:text-[32px] font-extrabold text-[#ff7369] text-center tracking-tight leading-none my-auto pt-1"><span id="cntSkus_SCR_OC">0</span></div>
                             </div>
 
-                            <span class="bg-blue-50 text-blue-700 border border-blue-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
-                                SKUs con Stock: <b id="boxSkusStockCumplimiento" class="font-mono font-bold">0</b>
-                            </span>
-                            <span class="bg-red-50 text-red-600 border border-red-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
-                                Por reponer: <b id="boxPorReponerCumplimiento" class="font-mono font-bold">0</b>
-                            </span>
+                            <div onclick="seleccionarOpcionReporteSKUS('SCR_TRF')" id="btnCardOpcionSCR_TRF" class="cursor-pointer rounded-[26px] px-4 py-3.5 border border-slate-400 bg-[#f8f9fa] hover:bg-white shadow-2xs transition flex flex-col justify-between min-h-[104px]">
+                                <div class="text-xs sm:text-[13px] font-medium text-slate-900 leading-snug text-left">SCR_TRF</div>
+                                <div class="text-2xl sm:text-[32px] font-extrabold text-[#2b1ec7] text-center tracking-tight leading-none my-auto pt-1"><span id="cntSkus_SCR_TRF">0</span></div>
+                            </div>
+
+                            <div onclick="seleccionarOpcionReporteSKUS('SCR_OC_TRF_0')" id="btnCardOpcionSCR_OC_TRF_0" class="cursor-pointer rounded-[26px] px-4 py-3.5 border border-slate-400 bg-[#f8f9fa] hover:bg-white shadow-2xs transition flex flex-col justify-between min-h-[104px]">
+                                <div class="text-xs sm:text-[13px] font-medium text-slate-900 leading-snug text-left">SCR_OC-TRF en 0</div>
+                                <div class="text-2xl sm:text-[32px] font-extrabold text-[#ff7369] text-center tracking-tight leading-none my-auto pt-1"><span id="cntSkus_SCR_OC_TRF_0">0</span></div>
+                            </div>
+
+                            <div onclick="seleccionarOpcionReporteSKUS('Estado_No_Home')" id="btnCardOpcionEstado_No_Home" class="cursor-pointer rounded-[26px] px-4 py-3.5 border border-slate-400 bg-[#f8f9fa] hover:bg-white shadow-2xs transition flex flex-col justify-between min-h-[104px]">
+                                <div class="text-xs sm:text-[13px] font-medium text-slate-900 leading-snug text-left">Estado: No Home</div>
+                                <div class="text-2xl sm:text-[32px] font-extrabold text-[#ff7369] text-center tracking-tight leading-none my-auto pt-1"><span id="cntSkus_Estado_No_Home">0</span></div>
+                            </div>
+                        </div>
+
+                        <!-- SEMICÍRCULO / ARCO SEGMENTADO DE 4 SECCIONES (1, 2, 3, 4) ESTILO IMAGEN 2 -->
+                        <div class="pt-2 flex flex-col items-center bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+                            <div class="w-full max-w-xl">
+                                <svg id="svgArcoSKUS" viewBox="0 0 600 305" class="w-full h-auto select-none">
+                                    <defs>
+                                        <linearGradient id="gradArcoImagen2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#7e22ce" />
+                                            <stop offset="55%" stop-color="#ec4899" />
+                                            <stop offset="100%" stop-color="#f43f5e" />
+                                        </linearGradient>
+                                        <linearGradient id="gradArcoPlomo" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#cbd5e1" />
+                                            <stop offset="100%" stop-color="#94a3b8" />
+                                        </linearGradient>
+                                        <filter id="sombraArco" x="-15%" y="-15%" width="130%" height="130%">
+                                            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
+                                        </filter>
+                                    </defs>
+
+                                    <path d="M 35 295 A 265 265 0 0 1 565 295" fill="none" stroke="#e2e8f0" stroke-width="22" stroke-linecap="round" />
+
+                                    <g id="arcoBtn_SCR_OC" onclick="clicSegmentoArcoSKUS('SCR_OC')" ondblclick="dobleClicSegmentoArcoSKUS('SCR_OC')" class="cursor-pointer transition-all duration-200" filter="url(#sombraArco)">
+                                        <path d="M 72 295 L 154 295 A 146 146 0 0 1 196.7 191.7 L 138.7 133.7 A 228 228 0 0 0 72 295 Z"
+                                              fill="url(#gradArcoImagen2)" stroke="#ffffff" stroke-width="3" />
+                                        <text x="132" y="236" text-anchor="middle" dominant-baseline="middle"
+                                              fill="#ffffff" font-size="26" font-weight="800" font-family="JetBrains Mono, monospace">1</text>
+                                    </g>
+
+                                    <g id="arcoBtn_SCR_TRF" onclick="clicSegmentoArcoSKUS('SCR_TRF')" ondblclick="dobleClicSegmentoArcoSKUS('SCR_TRF')" class="cursor-pointer transition-all duration-200" filter="url(#sombraArco)">
+                                        <path d="M 138.7 133.7 L 196.7 191.7 A 146 146 0 0 1 300 149 L 300 67 A 228 228 0 0 0 138.7 133.7 Z"
+                                              fill="url(#gradArcoImagen2)" stroke="#ffffff" stroke-width="3" />
+                                        <text x="234" y="132" text-anchor="middle" dominant-baseline="middle"
+                                              fill="#ffffff" font-size="26" font-weight="800" font-family="JetBrains Mono, monospace">2</text>
+                                    </g>
+
+                                    <g id="arcoBtn_SCR_OC_TRF_0" onclick="clicSegmentoArcoSKUS('SCR_OC_TRF_0')" ondblclick="dobleClicSegmentoArcoSKUS('SCR_OC_TRF_0')" class="cursor-pointer transition-all duration-200" filter="url(#sombraArco)">
+                                        <path d="M 300 67 L 300 149 A 146 146 0 0 1 403.3 191.7 L 461.3 133.7 A 228 228 0 0 0 300 67 Z"
+                                              fill="url(#gradArcoImagen2)" stroke="#ffffff" stroke-width="3" />
+                                        <text x="366" y="132" text-anchor="middle" dominant-baseline="middle"
+                                              fill="#ffffff" font-size="26" font-weight="800" font-family="JetBrains Mono, monospace">3</text>
+                                    </g>
+
+                                    <g id="arcoBtn_Estado_No_Home" onclick="clicSegmentoArcoSKUS('Estado_No_Home')" ondblclick="dobleClicSegmentoArcoSKUS('Estado_No_Home')" class="cursor-pointer transition-all duration-200" filter="url(#sombraArco)">
+                                        <path d="M 461.3 133.7 L 403.3 191.7 A 146 146 0 0 1 446 295 L 528 295 A 228 228 0 0 0 461.3 133.7 Z"
+                                              fill="url(#gradArcoImagen2)" stroke="#ffffff" stroke-width="3" />
+                                        <text x="468" y="236" text-anchor="middle" dominant-baseline="middle"
+                                              fill="#ffffff" font-size="26" font-weight="800" font-family="JetBrains Mono, monospace">4</text>
+                                    </g>
+
+                                    <path d="M 208 295 A 92 92 0 0 1 392 295 Z" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />
+                                    <line x1="25" y1="295" x2="575" y2="295" stroke="#e2e8f0" stroke-width="2" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- LEYENDA DINÁMICA DE LA OPCIÓN SELECCIONADA -->
+                        <div id="leyendaReporteSKUSActiva" class="bg-white border-l-4 border-l-promart border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs">
+                            <div class="space-y-0.5">
+                                <div class="text-xs font-bold text-slate-900" id="tituloLeyendaSKUS">Leyenda: SCR_OC</div>
+                                <div class="text-[11px] text-slate-600" id="textoLeyendaSKUS">SKUs con abastecimiento en curso mediante orden de compra (OC).</div>
+                            </div>
+                            <span class="text-xs font-mono font-bold bg-orange-50 text-promart border border-orange-200 px-3 py-1 rounded-lg self-start sm:self-center" id="badgeTotalFilasSKUSActiva">0 SKUs</span>
+                        </div>
+
+                        <!-- TABLA DINÁMICA DE RESULTADOS DEL REPORTE DE SKUS -->
+                        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                            <div class="overflow-x-auto max-h-[420px] overflow-y-auto w-full">
+                                <table class="min-w-[950px] w-full text-left border-collapse">
+                                    <thead id="theadReporteSKUS" class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold tracking-wider sticky top-0 z-10 border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-3.5 py-3">SKU</th>
+                                            <th class="px-3.5 py-3">Descripción</th>
+                                            <th class="px-3.5 py-3">Estado</th>
+                                            <th class="px-3.5 py-3">Area</th>
+                                            <th class="px-3.5 py-3 text-right">Stock Disponible</th>
+                                            <th class="px-3.5 py-3 text-right">Stock OO OC</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyReporteSKUS" class="divide-y divide-slate-100 text-slate-700 text-xs whitespace-nowrap">
+                                        <tr><td colspan="6" class="px-4 py-8 text-center italic text-slate-400">Cargue el archivo SCR para visualizar los SKUs filtrados...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PESTAÑA 3: DASHBOARD (AL COSTADO DE REPORTE DE SKUS) -->
+                <!-- ================= MÓDULO DASHBOARD EJECUTIVO ================= -->
+                <div id="panelPestanaDashboardQV" class="hidden p-5 md:p-6 bg-white space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-promart"></span>
+                                <span>Seguimiento Semanal de Quiebres</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Comparativa diaria de escaneos y disponibilidad en reserva</p>
                         </div>
                         
-                        <div class="flex items-center gap-2">
-                            <button onclick="descargarExcelGenerico(prepararDataExcelCumplimiento24(), 'Reporte_Cumplimiento_24H.xlsx', 'Cumplimiento24H')" class="bg-promart hover:bg-promart-dark text-white font-semibold py-1.5 px-3.5 rounded-lg text-xs transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
-                                <span>Descargar Excel</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative inline-block text-left w-64">
+                                <button type="button" onclick="alternarMenuDropdownSemanas()" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 flex justify-between items-center focus:outline-none focus:ring-2 focus-promart cursor-pointer transition">
+                                    <span id="lblSemanaSeleccionadaDashboard">Semana Actual</span>
+                                    <svg class="w-4 h-4 text-slate-500 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                </button>
+
+                                <div id="dropdownListaSemanas" class="hidden absolute right-0 mt-1.5 w-full bg-white border border-slate-200 rounded-xl shadow-lg z-50 max-h-56 overflow-y-auto py-1">
+                                    <div id="contenedorCheckboxesSemanas" class="space-y-1 p-1 text-xs"></div>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="abrirModalEliminarDiaDashboard()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5">
+                                <span>🗑️</span>
+                                <span>Limpiar Día</span>
                             </button>
-                            <button onclick="eliminarData('satelite_vista', event)" class="bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-semibold py-1.5 px-3 rounded-lg text-xs transition cursor-pointer">
-                                Limpiar
+
+                            <button type="button" onclick="eliminarSemanaSeleccionadaDashboard()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer flex items-center gap-1.5">
+                                <span>🗑️</span>
+                                <span>Purgar Semana</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto max-h-[460px] overflow-y-auto w-full">
-                        <table class="min-w-[1150px] w-full text-left border-collapse">
-                            <thead class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold tracking-wider sticky top-0 z-10 border-b border-slate-200">
-                                <tr>
-                                    <th class="px-3.5 py-3">SKU</th>
-                                    <th class="px-3.5 py-3">LPN</th>
-                                    <th class="px-3.5 py-3">UBICACIÓN</th>
-                                    <th class="px-3.5 py-3">DESCRIPCIÓN</th>
-                                    <th class="px-3.5 py-3">ÁREA</th>
-                                    <th class="px-5 py-3 text-right min-w-[85px]">CANT</th>
-                                    <th class="px-3.5 py-3 text-center">FV</th>
-                                    <th class="px-3.5 py-3 text-center">ESTADO</th>
-                                    <th class="px-3.5 py-3 text-center">LPN CONSUMIDO</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaMacroGlobalBody" class="divide-y divide-slate-100 text-slate-700 text-xs whitespace-nowrap">
-                                <tr><td colspan="9" class="px-4 py-8 text-center italic text-slate-400">Cargue el archivo JSatélite para generar la lista de quiebres...</td></tr>
-                            </tbody>
-                        </table>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border border-slate-200 border-l-4 border-l-promart p-5 rounded-xl shadow-2xs flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Escaneado</span>
+                                <span id="kpiDashboardTotalEscaneado" class="text-3xl font-extrabold font-mono text-slate-900 tabular-nums mt-1.5 block">0</span>
+                                <span class="text-[11px] text-orange-700 font-medium mt-1 inline-block">SKUs registrados en ruta</span>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-50 border border-orange-200/70 text-promart rounded-xl flex items-center justify-center text-xl">📦</div>
+                        </div>
+                        <div class="bg-white border border-slate-200 border-l-4 border-l-emerald-500 p-5 rounded-xl shadow-2xs flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Con Stock (Reserva)</span>
+                                <span id="kpiDashboardConStock" class="text-3xl font-extrabold font-mono text-emerald-600 tabular-nums mt-1.5 block">0</span>
+                                <span id="kpiDashboardCoberturaPct" class="text-[11px] text-emerald-700 font-semibold mt-1 inline-block">0% cobertura</span>
+                            </div>
+                            <div class="w-12 h-12 bg-emerald-50 border border-emerald-200/70 text-emerald-600 rounded-xl flex items-center justify-center text-xl">🟢</div>
+                        </div>
                     </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Desempeño Diario</span>
+                            <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#ff6e00] inline-block"></span> Total Escaneado</span>
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-xs bg-[#10b981] inline-block"></span> Con Stock</span>
+                            </div>
+                        </div>
+                        <div class="relative min-h-[330px]">
+                            <canvas id="canvasChartDashboard" class="w-full h-76"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+
                 </div>
 
                 <!-- ================= CUADRO SUPPLY-QUIEBRES ================= -->
@@ -873,12 +1106,21 @@
         const usersMasterRef = db.ref("usuariosRegistradosNube");
         const sesionesRef = db.ref("registroSesionesEnVivo");
         const dashboardHistoryRef = db.ref("historicoDashboardSemanal");
+        const dashboardHistoryRepoRef = db.ref("historicoDashboardSemanalRepo");
 
         let data1Cargada = false;
         let inventarioData1 = [];     
         let reqJ_Satelite = {};
         let matrixDetalleReposicion = []; 
         let matrixSupplyChain = [];
+        let matrixSCR = [];
+        let opcionReporteSKUSActiva = "SCR_OC";
+        let datasetsReporteSKUS = {
+            SCR_OC: [],
+            SCR_TRF: [],
+            SCR_OC_TRF_0: [],
+            Estado_No_Home: []
+        };
         let registrosHistoricosRepotenciar = []; 
         let registrosHistoricosCumplimiento24 = []; 
         let registrosHistoricosSupplyQuiebre = [];
@@ -894,6 +1136,11 @@
         let chartDashboardInstance = null;
         let semanaDashboardSeleccionada = "";
         let cacheHistoricoSemanasDashboard = {};
+
+        let chartDashboardRepoInstance = null;
+        let semanaDashboardRepoSeleccionada = "";
+        let cacheHistoricoSemanasDashboardRepo = {};
+        let modoModalEliminarDia = "qv";
 
         const TITULOS_MODULOS_ERP = {
             "repotenciar": "Repotenciar Tienda",
@@ -1031,6 +1278,7 @@
             setupDragAndDrop("cardCajasTienda", "fileData1", procesarData1, "drop-zone--over");
             setupDragAndDrop("cardJSatelite", "fileJSatelite", procesarJ_Satelite, "drop-zone-blue--over");
             setupDragAndDrop("cardDetalleReposicion", "fileData2", procesarData2, "drop-zone-purple--over");
+            setupDragAndDrop("cardSCR", "fileSCR", procesarSCR, "drop-zone--over");
             setupDragAndDrop("cardSupplyChain", "fileSupplyChain", procesarSupplyChain, "drop-zone-teal--over");
             
             inicializarUsuariosNubeSiEstaVacio();
@@ -1043,6 +1291,7 @@
             escucharAlertasIncidenciasGlobales();
             escucharSesionesEnVivo();
             escucharHistoricoDashboardNube();
+            escucharHistoricoDashboardRepoNube();
             verificarSesionGuardada();
 
             validarPurgaMedianocheAutomática();
@@ -1345,6 +1594,7 @@
                 }
                 ejecutarCruceMacroGlobal();
                 ejecutarCruceSupplyQuiebre();
+                procesarClasificacionReporteSKUS();
             });
 
             detalleRepoRef.on("value", (snapshot) => {
@@ -1537,7 +1787,7 @@
             const cuadroRepo = document.getElementById("containerCuadroRepotenciar");
             const cuadroCruce = document.getElementById("containerCuadroCruceMacropurga");
             const cuadroSupply = document.getElementById("containerCuadroSupplyQuiebre");
-            const moduloDashboard = document.getElementById("wrapperModuloDashboardAdmin");
+            const moduloDashboard = document.getElementById("panelPestanaDashboardQV");
             const moduloBuzon = document.getElementById("wrapperModuloBuzonAdmin");
             const moduloResetClave = document.getElementById("wrapperModuloResetClaveAdmin");
             const moduloGestionUsuarios = document.getElementById("wrapperModuloGestionUsuarios");
@@ -1558,17 +1808,24 @@
             moduloGestionUsuarios.classList.add("hidden");
             moduloSesiones.classList.add("hidden");
 
+            const cardScrEl = document.getElementById("cardSCR");
+            if (cardScrEl) cardScrEl.classList.add("hidden");
+
             if (val === "repotenciar") {
                 gridTarjetas.classList.remove("hidden");
                 cardCajas.classList.remove("hidden");
+                cardSatelite.classList.remove("hidden");
                 cardRepo.classList.remove("hidden");
+                if (cardScrEl) cardScrEl.classList.add("hidden");
                 cuadroRepo.classList.remove("hidden");
+                cambiarPestanaRepotenciar('principal');
 
             } else if (val === "quiebres") {
                 gridTarjetas.classList.remove("hidden");
                 cardCajas.classList.remove("hidden");
                 cardSatelite.classList.remove("hidden");
                 cardRepo.classList.remove("hidden");
+                if (cardScrEl) cardScrEl.classList.remove("hidden");
                 cuadroCruce.classList.remove("hidden");
                 ejecutarCruceMacroGlobal();
 
@@ -1581,8 +1838,13 @@
                 ejecutarCruceSupplyQuiebre();
 
             } else if (val === "dashboard") {
-                moduloDashboard.classList.remove("hidden");
-                renderizarDashboardSemanal();
+                gridTarjetas.classList.remove("hidden");
+                cardCajas.classList.remove("hidden");
+                cardSatelite.classList.remove("hidden");
+                cardRepo.classList.remove("hidden");
+                if (cardScrEl) cardScrEl.classList.remove("hidden");
+                cuadroCruce.classList.remove("hidden");
+                cambiarPestanaQuiebresVisuales('dashboard');
 
             } else if (val === "buzon") {
                 moduloBuzon.classList.remove("hidden");
@@ -1624,7 +1886,8 @@
             dashboardHistoryRef.on("value", (snapshot) => {
                 cacheHistoricoSemanasDashboard = snapshot.val() || {};
                 actualizarListaDesplegableSemanasDashboard();
-                if (document.getElementById("selectVistaModuloAdmin").value === "dashboard") {
+                const panelDashQv = document.getElementById("panelPestanaDashboardQV");
+                if (document.getElementById("selectVistaModuloAdmin").value === "dashboard" || (panelDashQv && !panelDashQv.classList.contains("hidden"))) {
                     renderizarDashboardSemanal();
                 }
             });
@@ -1684,6 +1947,12 @@
         }
 
         function abrirModalEliminarDiaDashboard() {
+            modoModalEliminarDia = "qv";
+            document.getElementById('modalEliminarDiaDashboard').classList.remove('hidden');
+        }
+
+        function abrirModalEliminarDiaDashboardRepo() {
+            modoModalEliminarDia = "repo";
             document.getElementById('modalEliminarDiaDashboard').classList.remove('hidden');
         }
 
@@ -1693,12 +1962,21 @@
 
         function confirmarEliminarDiaDashboard() {
             const diaNum = document.getElementById('selectDiaEliminarDashboard').value;
-            if (!semanaDashboardSeleccionada || !diaNum) return;
+            if (!diaNum) return;
 
-            dashboardHistoryRef.child(semanaDashboardSeleccionada).child(diaNum).remove().then(() => {
-                cerrarModalEliminarDiaDashboard();
-                renderizarDashboardSemanal();
-            });
+            if (modoModalEliminarDia === "repo") {
+                if (!semanaDashboardRepoSeleccionada) return;
+                dashboardHistoryRepoRef.child(semanaDashboardRepoSeleccionada).child(diaNum).remove().then(() => {
+                    cerrarModalEliminarDiaDashboard();
+                    renderizarDashboardRepotenciarTienda();
+                });
+            } else {
+                if (!semanaDashboardSeleccionada) return;
+                dashboardHistoryRef.child(semanaDashboardSeleccionada).child(diaNum).remove().then(() => {
+                    cerrarModalEliminarDiaDashboard();
+                    renderizarDashboardSemanal();
+                });
+            }
         }
 
         function eliminarSemanaSeleccionadaDashboard() {
@@ -1810,6 +2088,7 @@
                             callbacks: {
                                 title: () => '',
                                 label: (context) => {
+                                    if (context.datasetIndex !== 0) return null;
                                     let idx = context.dataIndex;
                                     let total = escaneadosPorDia[idx];
                                     let stock = stockPorDia[idx];
@@ -1869,6 +2148,7 @@
                 forzarActualizacionTablaAdmin();
                 ejecutarCruceMacroGlobal();
                 ejecutarCruceSupplyQuiebre();
+                procesarClasificacionReporteSKUS();
             });
         }
 
@@ -2151,12 +2431,24 @@
                 let porcAvance = contadorTotalFilasLpn > 0 ? Math.round((contadorLpnsProcesadosRF / contadorTotalFilasLpn) * 100) : 0;
                 document.getElementById('boxPorcentajeAvanceRepo').innerText = `${porcAvance}%`;
 
+                if (totalSkusConStockRepo > 0) {
+                    let fechaHoy = new Date();
+                    let claveSemRepo = obtenerClaveSemana(fechaHoy);
+                    let diaNumRepo = fechaHoy.getDay() || 7;
+                    dashboardHistoryRepoRef.child(claveSemRepo).child(diaNumRepo).update({
+                        totalEscaneado: totalSkusConStockRepo,
+                        conStock: totalRepuestosRepo,
+                        fechaTexto: fechaHoy.toLocaleDateString('es-PE')
+                    });
+                }
+
             } else {
                 tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center italic text-slate-400">Ningún asistente ha realizado escaneos en este turno...</td></tr>`;
                 document.getElementById('boxSkusStockRepo').innerText = "0";
                 document.getElementById('boxPorReponerRepo').innerText = "0";
                 document.getElementById('boxPorcentajeAvanceRepo').innerText = "0%";
             }
+            renderizarDashboardRepotenciarTienda();
         }
 
         function escucharAlertasIncidenciasGlobales() {
@@ -2539,7 +2831,6 @@
             guardarRegistro(ubicacionElegida);
         }
 
-        // GUARDADO OPTIMIZADO: ACTUALIZACIÓN ATÓMICA EN MILISEGUNDOS
         function guardarRegistro(zonaDestino) {
             const inputCantElem = document.getElementById('cantidadInput');
             const cantidadString = inputCantElem ? inputCantElem.value : "";
@@ -2641,7 +2932,6 @@
             });
         }
 
-        // PREPARACIÓN DE DATOS PARA EXCEL CON FUENTE 10.5pt
         function prepararDataExcelRepotenciar() {
             if (registrosHistoricosRepotenciar.length === 0) return [];
             const filtroVistaVal = document.getElementById('filterEstadoRepo') ? document.getElementById('filterEstadoRepo').value : "TODOS";
@@ -2753,8 +3043,17 @@
                 for (let C = rango.s.c; C <= rango.e.c; ++C) {
                     const celdaRef = XLSX.utils.encode_cell({ r: R, c: C });
                     if (!hoja[celdaRef]) continue;
-                    if (!hoja[celdaRef].s) hoja[celdaRef].s = {};
-                    hoja[celdaRef].s.font = { sz: 10.5, name: "Calibri" };
+                    if (R === 0) {
+                        hoja[celdaRef].s = {
+                            font: { name: "Tahoma", sz: 8, bold: true, color: { rgb: "000000" } },
+                            fill: { patternType: "solid", fgColor: { rgb: "FFC000" } },
+                            alignment: { horizontal: "center", vertical: "center" }
+                        };
+                    } else {
+                        hoja[celdaRef].s = {
+                            font: { name: "Tahoma", sz: 8, color: { rgb: "000000" } }
+                        };
+                    }
                 }
             }
 
@@ -2763,7 +3062,6 @@
             XLSX.writeFile(libro, nombreArchivo);
         }
 
-        // CRUCE Y TABLA DE SUPPLY-QUIEBRES
         function ejecutarCruceSupplyQuiebre() {
             const tbody = document.getElementById("tablaSupplyQuiebreBody");
             if (!tbody) return;
@@ -2857,7 +3155,6 @@
             document.getElementById('boxTotalSupply').innerText = registrosHistoricosSupplyQuiebre.length;
         }
 
-        // CRUCE CUMPLIMIENTO 24H
         function ejecutarCruceMacroGlobal() {
             const tbody = document.getElementById("tablaMacroGlobalBody");
             const filterVal = document.getElementById("filterEstadoCumplimiento24") ? document.getElementById("filterEstadoCumplimiento24").value : "TODOS";
@@ -3088,6 +3385,7 @@
                 document.getElementById('statusJSatelite').innerText = "Esperando archivo Jsatélite...";
                 ejecutarCruceMacroGlobal();
                 ejecutarCruceSupplyQuiebre();
+                procesarClasificacionReporteSKUS();
             } else if (tipo === 'reposicion') {
                 matrixDetalleReposicion = [];
                 detalleRepoRef.set(null);
@@ -3095,6 +3393,13 @@
                 document.getElementById('statusData2').innerText = "Waiting...";
                 ejecutarCruceMacroGlobal();
                 forzarActualizacionTablaAdmin();
+            } else if (tipo === 'scr') {
+                matrixSCR = [];
+                if (document.getElementById('statusSCR')) {
+                    document.getElementById('statusSCR').className = "text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate";
+                    document.getElementById('statusSCR').innerText = "Esperando archivo SCR...";
+                }
+                procesarClasificacionReporteSKUS();
             } else if (tipo === 'supply') {
                 matrixSupplyChain = [];
                 supplyRef.set(null);
@@ -3315,9 +3620,9 @@
                         let row = filasMatriz[i];
                         if (!row || row.length === 0) continue;
                         let skuVal = row[idxSkuCol] !== undefined ? row[idxSkuCol].toString().trim() : "";
-                        let areaRaw = row[idxAreaCol] !== undefined ? row[idxAreaCol].toString().trim() : "";
-                        if (!areaRaw && row[5] !== undefined) areaRaw = row[5].toString().trim();
+                        let areaRaw = row[5] !== undefined && row[5].toString().trim() !== "" ? row[5].toString().trim() : (idxAreaCol !== -1 && row[idxAreaCol] !== undefined ? row[idxAreaCol].toString().trim() : "");
                         let areaVal = traducirAreaOcodigo(areaRaw);
+                        let estadoRaw = row[6] !== undefined ? row[6].toString().trim() : "";
                         let qtyVal = (idxQtyCol !== -1 && row[idxQtyCol] !== undefined) ? row[idxQtyCol] : 0;
                         let pmmVal = (idxStockPmmCol !== -1 && row[idxStockPmmCol] !== undefined) ? parseInt(row[idxStockPmmCol], 10) : 0;
 
@@ -3328,6 +3633,7 @@
                                 tempJSatelite[skuClean] = {
                                     skuOriginal: skuVal,
                                     areaJSatelite: areaVal || "GENERAL",
+                                    estadoJSatelite: estadoRaw || "SIN ESTADO",
                                     cantidadSolicitada: parseInt(qtyVal, 10) || 0,
                                     stockPMM: pmmVal || 0
                                 };
@@ -3335,6 +3641,9 @@
                                 tempJSatelite[skuClean].cantidadSolicitada = Math.max(tempJSatelite[skuClean].cantidadSolicitada, parseInt(qtyVal, 10) || 0);
                                 if (areaVal && areaVal !== "GENERAL") {
                                     tempJSatelite[skuClean].areaJSatelite = areaVal;
+                                }
+                                if (estadoRaw) {
+                                    tempJSatelite[skuClean].estadoJSatelite = estadoRaw;
                                 }
                             }
                         }
@@ -3511,6 +3820,615 @@
                 supplyRef.set(tempSupply);
             };
             lector.readAsArrayBuffer(file);
+        }
+    
+        function cambiarPestanaQuiebresVisuales(pestana) {
+            const btnCump = document.getElementById("tabBtnCumplimiento24H");
+            const btnSkus = document.getElementById("tabBtnReporteSKUS");
+            const btnDash = document.getElementById("tabBtnDashboardQV");
+            const panelCump = document.getElementById("panelPestanaCumplimiento24H");
+            const panelSkus = document.getElementById("panelPestanaReporteSKUS");
+            const panelDash = document.getElementById("panelPestanaDashboardQV");
+
+            if (!btnCump || !btnSkus || !panelCump || !panelSkus) return;
+
+            const activeCls = "px-4 py-2 text-xs font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-promart -mb-px cursor-pointer transition";
+            const inactiveCls = "px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 -mb-px cursor-pointer transition";
+
+            btnCump.className = inactiveCls;
+            btnSkus.className = inactiveCls;
+            if (btnDash) btnDash.className = inactiveCls;
+
+            panelCump.classList.add("hidden");
+            panelSkus.classList.add("hidden");
+            if (panelDash) panelDash.classList.add("hidden");
+
+            if (pestana === "reporte_skus") {
+                btnSkus.className = activeCls;
+                panelSkus.classList.remove("hidden");
+                procesarClasificacionReporteSKUS();
+            } else if (pestana === "dashboard") {
+                if (btnDash) btnDash.className = activeCls;
+                if (panelDash) panelDash.classList.remove("hidden");
+                renderizarDashboardSemanal();
+            } else {
+                btnCump.className = activeCls;
+                panelCump.classList.remove("hidden");
+            }
+        }
+
+        function cambiarPestanaRepotenciar(pestana) {
+            const btnPrin = document.getElementById("tabBtnRepoPrincipal");
+            const btnDash = document.getElementById("tabBtnRepoDashboard");
+            const panelPrin = document.getElementById("panelPestanaRepoPrincipal");
+            const panelDash = document.getElementById("panelPestanaRepoDashboard");
+
+            const activeCls = "px-4 py-2 text-xs font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-promart -mb-px cursor-pointer transition";
+            const inactiveCls = "px-4 py-2 text-xs font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 hover:bg-white/60 -mb-px cursor-pointer transition";
+
+            if (btnPrin) btnPrin.className = inactiveCls;
+            if (btnDash) btnDash.className = inactiveCls;
+            if (panelPrin) panelPrin.classList.add("hidden");
+            if (panelDash) panelDash.classList.add("hidden");
+
+            if (pestana === "dashboard") {
+                if (btnDash) btnDash.className = activeCls;
+                if (panelDash) panelDash.classList.remove("hidden");
+                renderizarDashboardRepotenciarTienda();
+            } else {
+                if (btnPrin) btnPrin.className = activeCls;
+                if (panelPrin) panelPrin.classList.remove("hidden");
+            }
+        }
+
+        function escucharHistoricoDashboardRepoNube() {
+            dashboardHistoryRepoRef.on("value", (snapshot) => {
+                cacheHistoricoSemanasDashboardRepo = snapshot.val() || {};
+                actualizarListaDesplegableSemanasDashboardRepo();
+                const panelDashRepo = document.getElementById("panelPestanaRepoDashboard");
+                if (panelDashRepo && !panelDashRepo.classList.contains("hidden")) {
+                    renderizarDashboardRepotenciarTienda();
+                }
+            });
+        }
+
+        function alternarMenuDropdownSemanasRepo() {
+            const dropdown = document.getElementById("dropdownListaSemanasRepo");
+            if (dropdown) dropdown.classList.toggle("hidden");
+        }
+
+        function actualizarListaDesplegableSemanasDashboardRepo() {
+            const contCheckboxes = document.getElementById("contenedorCheckboxesSemanasRepo");
+            if (!contCheckboxes) return;
+
+            let fechaHoy = new Date();
+            let claveActual = obtenerClaveSemana(fechaHoy);
+            if (!semanaDashboardRepoSeleccionada) semanaDashboardRepoSeleccionada = claveActual;
+
+            let semanasUnicas = new Set(Object.keys(cacheHistoricoSemanasDashboardRepo));
+            semanasUnicas.add(claveActual);
+
+            let arraySemanas = Array.from(semanasUnicas).sort().reverse();
+            contCheckboxes.innerHTML = "";
+
+            arraySemanas.forEach(sKey => {
+                let partes = sKey.split("_");
+                let numSem = partes[1] || "50";
+                let anioSem = partes[2] || "2026";
+                let rangoTexto = obtenerRangoSemanaTexto(parseInt(numSem, 10), parseInt(anioSem, 10));
+                let isChecked = (sKey === semanaDashboardRepoSeleccionada);
+
+                contCheckboxes.innerHTML += `
+                    <label class="flex items-center gap-2 p-2 hover:bg-orange-50 rounded-lg cursor-pointer transition">
+                        <input type="radio" name="radioSemanaDashRepo" value="${sKey}" ${isChecked ? 'checked' : ''} onchange="seleccionarSemanaDashboardRepo('${sKey}', 'Semana ${numSem}')" class="text-orange-600 accent-orange-600">
+                        <span class="font-semibold text-slate-800">Semana ${numSem} (${rangoTexto})</span>
+                    </label>
+                `;
+            });
+
+            let partesAct = semanaDashboardRepoSeleccionada.split("_");
+            const lbl = document.getElementById("lblSemanaSeleccionadaDashboardRepo");
+            if (lbl) lbl.innerText = `Semana ${partesAct[1] || '50'}`;
+        }
+
+        function seleccionarSemanaDashboardRepo(sKey, textoVisible) {
+            semanaDashboardRepoSeleccionada = sKey;
+            const lbl = document.getElementById("lblSemanaSeleccionadaDashboardRepo");
+            if (lbl) lbl.innerText = textoVisible;
+            const dd = document.getElementById("dropdownListaSemanasRepo");
+            if (dd) dd.classList.add("hidden");
+            renderizarDashboardRepotenciarTienda();
+        }
+
+        function eliminarSemanaSeleccionadaDashboardRepo() {
+            if (!semanaDashboardRepoSeleccionada) return;
+            let partes = semanaDashboardRepoSeleccionada.split("_");
+            let nombreVisible = `Semana ${partes[1] || ''}`;
+
+            if (confirm(`¿Estás seguro de purgar todos los datos de ${nombreVisible}? Esta acción no se puede deshacer.`)) {
+                dashboardHistoryRepoRef.child(semanaDashboardRepoSeleccionada).remove().then(() => {
+                    semanaDashboardRepoSeleccionada = "";
+                    actualizarListaDesplegableSemanasDashboardRepo();
+                    renderizarDashboardRepotenciarTienda();
+                });
+            }
+        }
+
+        function renderizarDashboardRepotenciarTienda() {
+            let claveActual = obtenerClaveSemana(new Date());
+            if (!semanaDashboardRepoSeleccionada) semanaDashboardRepoSeleccionada = claveActual;
+
+            let dataSemana = cacheHistoricoSemanasDashboardRepo[semanaDashboardRepoSeleccionada] || {};
+
+            const nombresDias = ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"];
+            let escaneadosPorDia = [0, 0, 0, 0, 0, 0, 0];
+            let stockPorDia = [0, 0, 0, 0, 0, 0, 0];
+
+            for (let d = 1; d <= 7; d++) {
+                if (dataSemana[d]) {
+                    escaneadosPorDia[d - 1] = dataSemana[d].totalEscaneado || 0;
+                    stockPorDia[d - 1] = dataSemana[d].conStock || 0;
+                }
+            }
+
+            if (semanaDashboardRepoSeleccionada === claveActual) {
+                let diaHoyNum = new Date().getDay() || 7;
+                let skusUnicosHoySet = new Set();
+                (registrosHistoricosRepotenciar || []).forEach(item => {
+                    if (item && item.sku) {
+                        skusUnicosHoySet.add(item.sku.toString().replace(/[^0-9]/g, "").trim().replace(/^0+/, ""));
+                    }
+                });
+                let totalSkusHoy = skusUnicosHoySet.size;
+                let skusConStockHoy = parseInt(document.getElementById('boxSkusStockRepo') ? document.getElementById('boxSkusStockRepo').innerText : 0, 10) || 0;
+                let porReponerHoy = parseInt(document.getElementById('boxPorReponerRepo') ? document.getElementById('boxPorReponerRepo').innerText : 0, 10) || 0;
+                let repuestosHoy = Math.max(0, skusConStockHoy - porReponerHoy);
+
+                if (totalSkusHoy > 0) {
+                    escaneadosPorDia[diaHoyNum - 1] = totalSkusHoy;
+                    stockPorDia[diaHoyNum - 1] = repuestosHoy > 0 ? repuestosHoy : skusConStockHoy;
+                }
+            }
+
+            let sumaTotalEscaneado = escaneadosPorDia.reduce((a, b) => a + b, 0);
+            let sumaConStock = stockPorDia.reduce((a, b) => a + b, 0);
+
+            const elTotal = document.getElementById("kpiDashboardRepoTotalEscaneado");
+            const elStock = document.getElementById("kpiDashboardRepoConStock");
+            const elPct = document.getElementById("kpiDashboardRepoCoberturaPct");
+
+            if (elTotal) elTotal.innerText = sumaTotalEscaneado;
+            if (elStock) elStock.innerText = sumaConStock;
+            const pctCobertura = sumaTotalEscaneado > 0 ? Math.round((sumaConStock / sumaTotalEscaneado) * 100) : 0;
+            if (elPct) elPct.innerText = `${pctCobertura}% cobertura en reserva`;
+
+            const ctx = document.getElementById("canvasChartDashboardRepo");
+            if (!ctx) return;
+
+            if (chartDashboardRepoInstance) {
+                chartDashboardRepoInstance.destroy();
+            }
+
+            try {
+                if (typeof ChartDataLabels !== 'undefined') {
+                    Chart.register(ChartDataLabels);
+                }
+            } catch (e) {}
+
+            chartDashboardRepoInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: nombresDias,
+                    datasets: [
+                        {
+                            label: 'Total Escaneado',
+                            data: escaneadosPorDia,
+                            backgroundColor: '#ff6e00',
+                            hoverBackgroundColor: '#e05d00',
+                            borderRadius: 6,
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.62
+                        },
+                        {
+                            label: 'Con Stock',
+                            data: stockPorDia,
+                            backgroundColor: '#10b981',
+                            hoverBackgroundColor: '#059669',
+                            borderRadius: 6,
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.62
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            bodyFont: { size: 12, weight: 'bold', family: 'Inter' },
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                title: () => '',
+                                label: (context) => {
+                                    if (context.datasetIndex !== 0) return null;
+                                    let idx = context.dataIndex;
+                                    let total = escaneadosPorDia[idx];
+                                    let stock = stockPorDia[idx];
+                                    return [
+                                        `📦 Total escaneado: ${total}`,
+                                        `🟢 Con stock:       ${stock}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 11, family: 'JetBrains Mono' }, color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 'bold', size: 11, family: 'Inter' }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function procesarSCR() {
+            const input = document.getElementById("fileSCR");
+            const file = input.files ? input.files[0] : null;
+            if (!file) return;
+
+            const statusEl = document.getElementById("statusSCR");
+            if (statusEl) {
+                statusEl.className = "text-[10px] text-amber-600 mt-2 font-semibold animate-pulse pointer-events-none truncate";
+                statusEl.innerText = "⏳ Procesando SCR...";
+            }
+
+            const lector = new FileReader();
+            lector.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const libro = XLSX.read(data, { type: 'array', dense: true, cellDates: false, raw: true });
+                const hoja = libro.Sheets[libro.SheetNames[0]];
+                const filas = XLSX.utils.sheet_to_json(hoja, { raw: true, header: 1, defval: "" });
+
+                if (!filas || filas.length < 2) {
+                    if (statusEl) {
+                        statusEl.className = "text-[10px] text-red-500 mt-2 font-semibold pointer-events-none truncate";
+                        statusEl.innerText = "⚠️ Archivo SCR vacío o no válido.";
+                    }
+                    return;
+                }
+
+                let startIdx = 1;
+                const firstRowStr = (filas[0] || []).map(c => (c || "").toString().toLowerCase()).join(" ");
+                if (!firstRowStr.includes("sku") && !firstRowStr.includes("stock") && !isNaN(Number((filas[0] || [])[2]))) {
+                    startIdx = 0;
+                }
+
+                const parsed = [];
+                for (let i = startIdx; i < filas.length; i++) {
+                    const row = filas[i];
+                    if (!row || row.length === 0) continue;
+
+                    const skuRaw = row[2] !== undefined ? row[2].toString().trim() : "";
+                    const desSku = row[3] !== undefined ? row[3].toString().trim() : "";
+                    const stockDisp = parseInt(row[6], 10);
+                    const stockOoOc = parseInt(row[11], 10);
+                    const stockOoTrf = parseInt(row[12], 10);
+                    const stockTransito = parseInt(row[13], 10);
+                    const procedencia = row[15] !== undefined ? row[15].toString().trim() : "";
+
+                    if (!skuRaw) continue;
+
+                    parsed.push({
+                        sku: skuRaw,
+                        skuClean: skuRaw.replace(/[^0-9]/g, "").trim().replace(/^0+/, ""),
+                        desSku: desSku || "SIN DESCRIPCIÓN",
+                        stockDisponible: isNaN(stockDisp) ? 0 : stockDisp,
+                        stockOoOc: isNaN(stockOoOc) ? 0 : stockOoOc,
+                        stockOoTrf: isNaN(stockOoTrf) ? 0 : stockOoTrf,
+                        stockTransito: isNaN(stockTransito) ? 0 : stockTransito,
+                        procedencia: procedencia || "-"
+                    });
+                }
+
+                matrixSCR = parsed;
+                if (statusEl) {
+                    statusEl.className = "text-[10px] text-emerald-600 mt-2 font-semibold pointer-events-none truncate";
+                    statusEl.innerText = `✅ SCR cargado (${matrixSCR.length} SKUs).`;
+                }
+                procesarClasificacionReporteSKUS();
+            };
+            lector.readAsArrayBuffer(file);
+        }
+
+        function esEnteroPositivo(val) {
+            return typeof val === "number" && Number.isInteger(val) && val > 0;
+        }
+
+        function procesarClasificacionReporteSKUS() {
+            const listaSCR_OC = [];
+            const listaSCR_TRF = [];
+            const listaSCR_OC_TRF_0 = [];
+            const listaEstado_No_Home = [];
+
+            (matrixSCR || []).forEach(item => {
+                const satMatch = reqJ_Satelite ? reqJ_Satelite[item.skuClean] : null;
+                const estadoJSat = satMatch && satMatch.estadoJSatelite ? satMatch.estadoJSatelite.toString().trim() : "-";
+                const areaJSat = satMatch && satMatch.areaJSatelite ? traducirAreaOcodigo(satMatch.areaJSatelite) : "GENERAL";
+
+                const disp = item.stockDisponible;
+                const ooOc = item.stockOoOc;
+                const ooTrf = item.stockOoTrf;
+                const transito = item.stockTransito;
+                const proc = item.procedencia;
+
+                if (esEnteroPositivo(disp) && esEnteroPositivo(ooOc)) {
+                    listaSCR_OC.push({
+                        "SKU": item.sku,
+                        "Descripción": item.desSku,
+                        "Estado": estadoJSat,
+                        "Area": areaJSat,
+                        "Stock Disponible": disp,
+                        "Stock OO OC": ooOc
+                    });
+                }
+
+                if (esEnteroPositivo(disp) && esEnteroPositivo(ooTrf)) {
+                    listaSCR_TRF.push({
+                        "SKU": item.sku,
+                        "Descripción": item.desSku,
+                        "Area": areaJSat,
+                        "Stock Disponible": disp,
+                        "Stock OO TRF": ooTrf
+                    });
+                }
+
+                if (disp === 0 && ooOc === 0 && ooTrf === 0 && transito === 0) {
+                    listaSCR_OC_TRF_0.push({
+                        "SKU": item.sku,
+                        "Descripción": item.desSku,
+                        "Estado": estadoJSat,
+                        "Area": areaJSat,
+                        "Stock Disponible": 0,
+                        "Stock OO OC": 0,
+                        "Stock OO TRF": 0,
+                        "Stock Transito": 0,
+                        "Procedencia": proc
+                    });
+                }
+
+                const esEstadoHome = estadoJSat.toLowerCase() === "home";
+                const esEnteroPosONeg = Number.isInteger(disp) && disp !== 0;
+                if (!esEstadoHome && !esEnteroPosONeg && disp === 0 && ooTrf === 0 && transito === 0) {
+                    listaEstado_No_Home.push({
+                        "SKU": item.sku,
+                        "Descripción": item.desSku,
+                        "Estado": estadoJSat,
+                        "Area": areaJSat,
+                        "Stock Disponible": 0,
+                        "Stock OO TRF": 0,
+                        "Stock Transito": 0
+                    });
+                }
+            });
+
+            datasetsReporteSKUS = {
+                SCR_OC: listaSCR_OC,
+                SCR_TRF: listaSCR_TRF,
+                SCR_OC_TRF_0: listaSCR_OC_TRF_0,
+                Estado_No_Home: listaEstado_No_Home
+            };
+
+            const c1 = document.getElementById("cntSkus_SCR_OC");
+            const c2 = document.getElementById("cntSkus_SCR_TRF");
+            const c3 = document.getElementById("cntSkus_SCR_OC_TRF_0");
+            const c4 = document.getElementById("cntSkus_Estado_No_Home");
+
+            if (c1) c1.innerText = listaSCR_OC.length;
+            if (c2) c2.innerText = listaSCR_TRF.length;
+            if (c3) c3.innerText = listaSCR_OC_TRF_0.length;
+            if (c4) c4.innerText = listaEstado_No_Home.length;
+
+            actualizarVisualArcoYCardsSKUS();
+            renderizarTablaReporteSKUSActiva();
+        }
+
+        const METADATA_OPCIONES_SKUS = {
+            SCR_OC: {
+                titulo: "Leyenda: SCR_OC",
+                descripcion: "SKUs con abastecimiento en curso mediante orden de compra (OC).",
+                borderClass: "border-l-promart",
+                badgeClass: "text-xs font-mono font-bold bg-orange-50 text-promart border border-orange-200 px-3 py-1 rounded-lg self-start sm:self-center",
+                cols: ["SKU", "Descripción", "Estado", "Area", "Stock Disponible", "Stock OO OC"],
+                numCols: ["Stock Disponible", "Stock OO OC"]
+            },
+            SCR_TRF: {
+                titulo: "Leyenda: SCR_TRF",
+                descripcion: "SKUs en proceso de reabastecimiento vía transferencia (TRF).",
+                borderClass: "border-l-blue-600",
+                badgeClass: "text-xs font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-lg self-start sm:self-center",
+                cols: ["SKU", "Descripción", "Area", "Stock Disponible", "Stock OO TRF"],
+                numCols: ["Stock Disponible", "Stock OO TRF"]
+            },
+            SCR_OC_TRF_0: {
+                titulo: "Leyenda: SCR_OC-TRF en 0",
+                descripcion: "SKUs sin OC ni transferencia activa; requieren gestión de abastecimiento.",
+                borderClass: "border-l-purple-600",
+                badgeClass: "text-xs font-mono font-bold bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-lg self-start sm:self-center",
+                cols: ["SKU", "Descripción", "Estado", "Area", "Stock Disponible", "Stock OO OC", "Stock OO TRF", "Stock Transito", "Procedencia"],
+                numCols: ["Stock Disponible", "Stock OO OC", "Stock OO TRF", "Stock Transito"]
+            },
+            Estado_No_Home: {
+                titulo: "Leyenda: Estado: No Home",
+                descripcion: "SKUs fuera del flujo estándar o sin respaldo de OC ni transferencia.",
+                borderClass: "border-l-emerald-600",
+                badgeClass: "text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg self-start sm:self-center",
+                cols: ["SKU", "Descripción", "Estado", "Area", "Stock Disponible", "Stock OO TRF", "Stock Transito"],
+                numCols: ["Stock Disponible", "Stock OO TRF", "Stock Transito"]
+            }
+        };
+
+        let filtroArcoSeleccionadoSKUS = null;
+
+        function clicSegmentoArcoSKUS(opcionKey) {
+            if (filtroArcoSeleccionadoSKUS === opcionKey) {
+                filtroArcoSeleccionadoSKUS = null;
+            } else {
+                filtroArcoSeleccionadoSKUS = opcionKey;
+                opcionReporteSKUSActiva = opcionKey;
+            }
+            actualizarVisualArcoYCardsSKUS();
+            renderizarTablaReporteSKUSActiva();
+        }
+
+        function dobleClicSegmentoArcoSKUS(opcionKey) {
+            filtroArcoSeleccionadoSKUS = null;
+            actualizarVisualArcoYCardsSKUS();
+            renderizarTablaReporteSKUSActiva();
+        }
+
+        function seleccionarOpcionReporteSKUS(opcionKey) {
+            clicSegmentoArcoSKUS(opcionKey);
+        }
+
+        function actualizarVisualArcoYCardsSKUS() {
+            const idsCards = ["SCR_OC", "SCR_TRF", "SCR_OC_TRF_0", "Estado_No_Home"];
+
+            idsCards.forEach(k => {
+                const cardEl = document.getElementById("btnCardOpcion" + k);
+                const arcGroup = document.getElementById("arcoBtn_" + k);
+                const haySeleccion = filtroArcoSeleccionadoSKUS !== null;
+                const esSeleccionado = filtroArcoSeleccionadoSKUS === k;
+                const esPlomo = haySeleccion && !esSeleccionado;
+
+                if (arcGroup) {
+                    const pathEl = arcGroup.querySelector("path");
+                    if (pathEl) {
+                        pathEl.setAttribute("fill", esPlomo ? "url(#gradArcoPlomo)" : "url(#gradArcoImagen2)");
+                    }
+                }
+                if (cardEl) {
+                    if (esPlomo) {
+                        cardEl.className = "cursor-pointer rounded-[26px] px-4 py-3.5 border border-slate-300 bg-slate-200/80 opacity-50 grayscale shadow-2xs transition flex flex-col justify-between min-h-[104px]";
+                    } else if (esSeleccionado) {
+                        cardEl.className = "cursor-pointer rounded-[26px] px-4 py-3.5 border-2 border-slate-900 bg-white shadow-md transition flex flex-col justify-between min-h-[104px]";
+                    } else {
+                        cardEl.className = "cursor-pointer rounded-[26px] px-4 py-3.5 border border-slate-300 bg-[#f8f9fa] hover:bg-white shadow-2xs transition flex flex-col justify-between min-h-[104px]";
+                    }
+                }
+            });
+        }
+
+        function renderizarTablaReporteSKUSActiva() {
+            const meta = METADATA_OPCIONES_SKUS[opcionReporteSKUSActiva] || METADATA_OPCIONES_SKUS.SCR_OC;
+            const filas = datasetsReporteSKUS[opcionReporteSKUSActiva] || [];
+
+            const leyendaBox = document.getElementById("leyendaReporteSKUSActiva");
+            if (leyendaBox) {
+                leyendaBox.className = `bg-white border-l-4 ${meta.borderClass} border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs`;
+            }
+            const tLey = document.getElementById("tituloLeyendaSKUS");
+            const dLey = document.getElementById("textoLeyendaSKUS");
+            const bTotal = document.getElementById("badgeTotalFilasSKUSActiva");
+
+            if (tLey) tLey.innerText = meta.titulo;
+            if (dLey) dLey.innerText = meta.descripcion;
+            if (bTotal) {
+                bTotal.className = meta.badgeClass;
+                bTotal.innerText = `${filas.length} SKUs`;
+            }
+
+            const thead = document.getElementById("theadReporteSKUS");
+            const tbody = document.getElementById("tbodyReporteSKUS");
+            if (!thead || !tbody) return;
+
+            thead.innerHTML = `<tr>${meta.cols.map(c => {
+                const esNum = meta.numCols.includes(c);
+                return `<th class="px-3.5 py-3 ${esNum ? 'text-right' : ''}">${c}</th>`;
+            }).join("")}</tr>`;
+
+            if (filas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${meta.cols.length}" class="px-4 py-8 text-center italic text-slate-400">No hay registros para esta categoría con la data actual...</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filas.map(r => {
+                return `<tr class="hover:bg-slate-50/90 transition text-xs">${meta.cols.map(c => {
+                    const val = r[c] !== undefined ? r[c] : "";
+                    const esNum = meta.numCols.includes(c);
+                    if (c === "SKU") return `<td class="px-3.5 py-2.5 font-mono font-bold text-slate-900">${val}</td>`;
+                    if (c === "Estado") return `<td class="px-3.5 py-2.5"><span class="bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded font-semibold text-[11px]">${val}</span></td>`;
+                    if (c === "Area") return `<td class="px-3.5 py-2.5"><span class="bg-orange-50 text-orange-800 border border-orange-200/70 px-2 py-0.5 rounded font-semibold uppercase text-[11px]">${val}</span></td>`;
+                    if (esNum) return `<td class="px-3.5 py-2.5 text-right font-mono font-bold text-slate-900 tabular-nums">${val}</td>`;
+                    return `<td class="px-3.5 py-2.5 text-slate-700">${val}</td>`;
+                }).join("")}</tr>`;
+            }).join("");
+        }
+
+        function descargarExcelReporteSKUSMultiHoja() {
+            procesarClasificacionReporteSKUS();
+
+            const hojasConfig = [
+                { key: "SCR_OC", nombreHoja: "SCR_OC", fallbackCols: ["SKU", "Descripción", "Estado", "Area", "Stock Disponible", "Stock OO OC"] },
+                { key: "SCR_TRF", nombreHoja: "SCR_TRF", fallbackCols: ["SKU", "Descripción", "Area", "Stock Disponible", "Stock OO TRF"] },
+                { key: "SCR_OC_TRF_0", nombreHoja: "SCR_OC-TRF en 0", fallbackCols: ["SKU", "Descripción", "Estado", "Area", "Stock Disponible", "Stock OO OC", "Stock OO TRF", "Stock Transito", "Procedencia"] },
+                { key: "Estado_No_Home", nombreHoja: "Estado_No Home", fallbackCols: ["SKU", "Descripción", "Estado", "Area", "Stock Disponible", "Stock OO TRF", "Stock Transito"] }
+            ];
+
+            const libro = XLSX.utils.book_new();
+
+            hojasConfig.forEach(cfg => {
+                const arr = datasetsReporteSKUS[cfg.key] || [];
+                const dataParaHoja = arr.length > 0 ? arr : [Object.fromEntries(cfg.fallbackCols.map(col => [col, ""]))];
+                const hoja = XLSX.utils.json_to_sheet(dataParaHoja, { header: cfg.fallbackCols });
+
+                const rango = XLSX.utils.decode_range(hoja['!ref'] || "A1:A1");
+                for (let R = rango.s.r; R <= rango.e.r; ++R) {
+                    for (let C = rango.s.c; C <= rango.e.c; ++C) {
+                        const celdaRef = XLSX.utils.encode_cell({ r: R, c: C });
+                        if (!hoja[celdaRef]) continue;
+                        if (R === 0) {
+                            hoja[celdaRef].s = {
+                                font: { name: "Tahoma", sz: 8, bold: true, color: { rgb: "000000" } },
+                                fill: { patternType: "solid", fgColor: { rgb: "FFC000" } },
+                                alignment: { horizontal: "center", vertical: "center" }
+                            };
+                        } else {
+                            hoja[celdaRef].s = {
+                                font: { name: "Tahoma", sz: 8, color: { rgb: "000000" } }
+                            };
+                        }
+                    }
+                }
+
+                hoja['!cols'] = cfg.fallbackCols.map(col => {
+                    let maxLen = col.length;
+                    dataParaHoja.forEach(row => {
+                        const v = row[col] !== undefined ? row[col].toString() : "";
+                        if (v.length > maxLen) maxLen = v.length;
+                    });
+                    return { wch: Math.min(Math.max(maxLen + 5, 12), 55) };
+                });
+
+                XLSX.utils.book_append_sheet(libro, hoja, cfg.nombreHoja);
+            });
+
+            XLSX.writeFile(libro, "Reporte_SKUS_Clasificado.xlsx");
         }
     </script>
 </body>
