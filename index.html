@@ -60,7 +60,7 @@
         <div class="flex items-center gap-2.5">
             <div class="w-2.5 h-2.5 rounded-full bg-promart"></div>
             <h1 class="text-sm md:text-base font-bold tracking-tight text-slate-900">Escaneo de Quiebres</h1>
-            <span class="hidden sm:inline-block text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">v2.1.1</span>
+            <span id="badgeVersionTop" class="hidden sm:inline-block text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded border border-slate-200">v2.1.1</span>
         </div>
         <div id="navUsuario" class="hidden text-xs font-semibold flex items-center gap-2.5">
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
@@ -117,7 +117,7 @@
                     <div>
                         <div class="text-base font-extrabold tracking-tight text-slate-900 leading-tight">Escaneo de<br class="hidden lg:inline"> Quiebres</div>
                         <span class="text-[10px] font-mono text-slate-400 block">CONTROL OPERATIVO</span>
-                        <span class="text-[10px] font-mono font-bold text-slate-500 block mt-0.5">2.1.1</span>
+                        <span id="badgeVersionSidebar" class="text-[10px] font-mono font-bold text-slate-500 block mt-0.5">2.1.1</span>
                     </div>
                     <button onclick="cerrarSesion()" class="lg:hidden bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Salir</button>
                 </div>
@@ -126,6 +126,7 @@
                 <select id="selectVistaModuloAdmin" onchange="alternarModuloAdminView()" class="hidden">
                     <option value="repotenciar">⚡ Repotenciar Tienda</option>
                     <option value="quiebres">🎯 Quiebres Visuales</option>
+                    <option value="monitoreo4h">⏱️ Bono Puerta (4H)</option>
                     <option value="supply">📦 Supply-Quiebres</option>
                     <option value="buzon">📥 Buzón de incidencias</option>
                     <option value="resetclave">🔑 Resetear contraseña</option>
@@ -142,6 +143,10 @@
                     <button type="button" data-nav="quiebres" onclick="seleccionarNavERP('quiebres')" class="erp-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer text-left">
                         <span class="text-sm">🎯</span>
                         <span>Quiebres Visuales</span>
+                    </button>
+                    <button type="button" data-nav="monitoreo4h" onclick="seleccionarNavERP('monitoreo4h')" class="erp-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer text-left">
+                        <span class="text-sm">⏱️</span>
+                        <span>Bono Puerta (4H)</span>
                     </button>
                     <button type="button" data-nav="supply" onclick="seleccionarNavERP('supply')" class="erp-nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer text-left">
                         <span class="text-sm">📦</span>
@@ -279,6 +284,22 @@
                         </div>
                         <input type="file" id="fileSupplyChain" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarSupplyChain()"/>
                         <p id="statusSupplyChain" class="text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate">Esperando archivo SupplyChain...</p>
+                    </div>
+
+                    <!-- TARJETA CAJAS_TIENDA - MONITOREO 4H -->
+                    <div id="cardCajasTienda4H" class="hidden bg-white p-3 rounded-xl shadow-2xs border-2 border-dashed border-slate-300 hover:border-promart transition cursor-pointer relative group flex flex-col justify-between">
+                        <button type="button" onclick="eliminarData('cajas4h', event)" title="Limpiar base 4H" class="absolute top-2 right-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg w-5 h-5 flex items-center justify-center text-[11px] transition z-30">✕</button>
+                        <div class="flex items-start justify-between pr-5 pointer-events-none">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">Cajas_Tienda</h3>
+                                <p class="text-[10px] text-slate-500 mt-0.5">PUERTA y PISO (Bono 4H)</p>
+                            </div>
+                            <span class="bg-emerald-50 text-emerald-600 border border-emerald-200 p-1.5 rounded-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+                            </span>
+                        </div>
+                        <input type="file" id="fileDataCajas4H" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarDataCajas4H()"/>
+                        <p id="statusDataCajas4H" class="text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate">Esperando archivo Cajas_Tienda...</p>
                     </div>
                 </div>
 
@@ -776,6 +797,77 @@
 
                 </div>
 
+                <!-- ================= MÓDULO MONITOREO DE TIEMPOS - BONO PUERTA (4H) ================= -->
+                <div id="containerCuadroMonitoreo4H" class="hidden bg-white rounded-2xl shadow-2xs border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
+                                4-3 Horas: <b id="cntPLVerde4H" class="font-mono font-bold">0 Pallets</b>
+                            </span>
+                            <span class="bg-amber-50 text-amber-700 border border-amber-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
+                                2 Horas: <b id="cntPLAmarillo4H" class="font-mono font-bold">0 Pallets</b>
+                            </span>
+                            <span class="bg-red-50 text-red-600 border border-red-200/80 font-semibold px-3 py-1 rounded-lg text-xs">
+                                1 Hora: <b id="cntPLRojo4H" class="font-mono font-bold">0 Pallets</b>
+                            </span>
+                            <span class="bg-slate-200 text-slate-700 border border-slate-300/80 font-semibold px-3 py-1 rounded-lg text-xs">
+                                Vencido: <b id="cntPLVencido4H" class="font-mono font-bold">0 Pallets</b>
+                            </span>
+                        </div>
+                        <div class="text-[11px] font-semibold text-slate-500">Haz clic en un PL para ver su desglose</div>
+                    </div>
+
+                    <div class="p-4 space-y-5">
+                        <!-- BLOQUE 1: PUERTA -->
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">🚪 Ubicación: PUERTA</h4>
+                                <span id="badgeCountPuerta4H" class="text-[10px] font-mono font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-full text-slate-600">0 PLs</span>
+                            </div>
+                            <div class="overflow-x-auto max-h-[260px] overflow-y-auto">
+                                <table class="min-w-[750px] w-full text-left border-collapse">
+                                    <thead class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold sticky top-0 border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-2.5">PL (Pallet)</th>
+                                            <th class="px-4 py-2.5">Ubicación</th>
+                                            <th class="px-4 py-2.5 text-center">Fecha Recepción</th>
+                                            <th class="px-4 py-2.5 text-center">Límite (4H)</th>
+                                            <th class="px-4 py-2.5 text-center">LPNs</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyMonitoreoPuerta4H" class="divide-y divide-slate-100 text-xs">
+                                        <tr><td colspan="5" class="px-4 py-6 text-center italic text-slate-400">Cargue Cajas_Tienda para monitorear PLs en PUERTA...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- BLOQUE 2: PISO -->
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">📦 Ubicación: PISO</h4>
+                                <span id="badgeCountPiso4H" class="text-[10px] font-mono font-bold bg-white border border-slate-200 px-2 py-0.5 rounded-full text-slate-600">0 PLs</span>
+                            </div>
+                            <div class="overflow-x-auto max-h-[260px] overflow-y-auto">
+                                <table class="min-w-[750px] w-full text-left border-collapse">
+                                    <thead class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold sticky top-0 border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-2.5">PL (Pallet)</th>
+                                            <th class="px-4 py-2.5">Ubicación</th>
+                                            <th class="px-4 py-2.5 text-center">Fecha y Hora Modificación</th>
+                                            <th class="px-4 py-2.5 text-center">Límite (4H)</th>
+                                            <th class="px-4 py-2.5 text-center">LPNs</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyMonitoreoPiso4H" class="divide-y divide-slate-100 text-xs">
+                                        <tr><td colspan="5" class="px-4 py-6 text-center italic text-slate-400">Cargue Cajas_Tienda para monitorear PLs en PISO...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- ================= CUADRO SUPPLY-QUIEBRES ================= -->
                 <div id="containerCuadroSupplyQuiebre" class="hidden bg-white rounded-2xl shadow-2xs border border-slate-200 overflow-hidden">
                     <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3 bg-white">
@@ -1085,6 +1177,35 @@
         </div>
     </div>
 
+    <!-- MODAL DESGLOSE DE PL (MONITOREO 4H) -->
+    <div id="modalDesglosePL4H" onclick="if(event.target === this) cerrarModalDesglosePL4H();" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-[120]">
+        <div onclick="event.stopPropagation();" class="bg-white rounded-2xl shadow-2xl p-5 max-w-4xl w-full space-y-3 border border-slate-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-900">Desglose de PL: <span id="lblModalPL4HTitulo" class="font-mono text-promart"></span></h3>
+                    <p id="lblModalPL4HSubtitulo" class="text-[11px] text-slate-500"></p>
+                </div>
+                <button type="button" onclick="cerrarModalDesglosePL4H()" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 cursor-pointer">✕</button>
+            </div>
+            <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
+                <table class="min-w-full text-xs border-collapse">
+                    <thead class="bg-slate-50 text-slate-500 uppercase font-semibold sticky top-0 border-b border-slate-200">
+                        <tr>
+                            <th class="px-3.5 py-2.5 text-center whitespace-nowrap">SKU</th>
+                            <th class="px-3.5 py-2.5 text-center whitespace-nowrap">Descripción</th>
+                            <th class="px-3.5 py-2.5 text-center whitespace-nowrap">Nro LPN</th>
+                            <th class="px-3.5 py-2.5 text-center whitespace-nowrap">Unidades Actuales</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyModalDesglosePL4H" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                </table>
+            </div>
+            <div class="flex justify-end pt-1">
+                <button type="button" onclick="cerrarModalDesglosePL4H()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl text-xs transition cursor-pointer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         window.addEventListener("dragover", function(e) { e.preventDefault(); }, false);
         window.addEventListener("drop", function(e) { e.preventDefault(); }, false);
@@ -1107,6 +1228,11 @@
         const sesionesRef = db.ref("registroSesionesEnVivo");
         const dashboardHistoryRef = db.ref("historicoDashboardSemanal");
         const dashboardHistoryRepoRef = db.ref("historicoDashboardSemanalRepo");
+        const versionRef = db.ref("sistemaVersionNube");
+        const cajas4HRef = db.ref("cajasTiendaMonitoreo4H");
+        let dataCajas4H = [];
+        let gruposPL4H = {};
+        let timerInterval4H = null;
 
         let data1Cargada = false;
         let inventarioData1 = [];     
@@ -1145,6 +1271,7 @@
         const TITULOS_MODULOS_ERP = {
             "repotenciar": "Repotenciar Tienda",
             "quiebres": "Cumplimiento 24H",
+            "monitoreo4h": "Bono Puerta (4H)",
             "supply": "Supply-Quiebres",
             "dashboard": "Dashboard de Seguimiento Semanal",
             "buzon": "Buzón de Incidencias",
@@ -1280,6 +1407,9 @@
             setupDragAndDrop("cardDetalleReposicion", "fileData2", procesarData2, "drop-zone-purple--over");
             setupDragAndDrop("cardSCR", "fileSCR", procesarSCR, "drop-zone--over");
             setupDragAndDrop("cardSupplyChain", "fileSupplyChain", procesarSupplyChain, "drop-zone-teal--over");
+            setupDragAndDrop("cardCajasTienda4H", "fileDataCajas4H", procesarDataCajas4H, "drop-zone--over");
+            inicializarAutoversionamiento();
+            escucharCajas4HNube();
             
             inicializarUsuariosNubeSiEstaVacio();
             escucharCredencialesNube();
@@ -1810,6 +1940,10 @@
 
             const cardScrEl = document.getElementById("cardSCR");
             if (cardScrEl) cardScrEl.classList.add("hidden");
+            const cardCajas4HEl = document.getElementById("cardCajasTienda4H");
+            if (cardCajas4HEl) cardCajas4HEl.classList.add("hidden");
+            const cuadroMon4HEl = document.getElementById("containerCuadroMonitoreo4H");
+            if (cuadroMon4HEl) cuadroMon4HEl.classList.add("hidden");
 
             if (val === "repotenciar") {
                 gridTarjetas.classList.remove("hidden");
@@ -1828,6 +1962,12 @@
                 if (cardScrEl) cardScrEl.classList.remove("hidden");
                 cuadroCruce.classList.remove("hidden");
                 ejecutarCruceMacroGlobal();
+
+            } else if (val === "monitoreo4h") {
+                gridTarjetas.classList.remove("hidden");
+                if (cardCajas4HEl) cardCajas4HEl.classList.remove("hidden");
+                if (cuadroMon4HEl) cuadroMon4HEl.classList.remove("hidden");
+                renderizarMonitoreo4H();
 
             } else if (val === "supply") {
                 gridTarjetas.classList.remove("hidden");
@@ -3422,6 +3562,15 @@
                 registrosHistoricosRepotenciar = [];
                 logRef.set(null);
                 forzarActualizacionTablaAdmin();
+            } else if (tipo === 'cajas4h') {
+                dataCajas4H = [];
+                cajas4HRef.set(null);
+                const st = document.getElementById('statusDataCajas4H');
+                if (st) {
+                    st.className = "text-[10px] text-slate-400 mt-2 font-medium pointer-events-none truncate";
+                    st.innerText = "Esperando archivo Cajas_Tienda...";
+                }
+                renderizarMonitoreo4H();
             }
         }
 
@@ -3478,14 +3627,12 @@
             }
         }
 
-        function procesarData1() {
-            const input = document.getElementById("fileData1");
-            const file = input.files ? input.files[0] : null;
+        function procesarArchivoCajasTiendaUnificado(file, statusElem) {
             if (!file) return;
-            
-            const statusElem = document.getElementById('statusData1');
-            statusElem.className = "text-[11px] text-promart mt-2 font-semibold animate-pulse pointer-events-none truncate";
-            statusElem.innerText = "⏳ Procesando Excel en milisegundos...";
+            if (statusElem) {
+                statusElem.className = "text-[11px] text-promart mt-2 font-semibold animate-pulse pointer-events-none truncate";
+                statusElem.innerText = "⏳ Procesando y migrando Cajas_Tienda...";
+            }
 
             setTimeout(() => {
                 const lector = new FileReader();
@@ -3497,8 +3644,10 @@
                     const filasMatriz = XLSX.utils.sheet_to_json(hoja, { raw: true, header: 1, defval: "" });
                     
                     if (!filasMatriz || filasMatriz.length < 2) {
-                        statusElem.className = "text-[11px] text-red-500 mt-2 font-semibold pointer-events-none truncate";
-                        statusElem.innerText = "⚠️ Archivo vacío o formato no válido.";
+                        if (statusElem) {
+                            statusElem.className = "text-[11px] text-red-500 mt-2 font-semibold pointer-events-none truncate";
+                            statusElem.innerText = "⚠️ Archivo vacío o formato no válido.";
+                        }
                         return;
                     }
 
@@ -3523,6 +3672,9 @@
                     let idxUnidades = headers.findIndex(h => h.includes("unidad") || h.includes("cant") || h.includes("stock") || h.includes("qty"));
                     let idxUbi = headers.findIndex(h => h.includes("ubicaci") || h.includes("posici") || h.includes("locaci") || h.includes("ubi"));
                     let idxVenc = headers.findIndex(h => h.includes("vencimiento") || h.includes("caducidad") || h.includes("fv"));
+                    let idxPallet = headers.findIndex(h => h.includes("pallet") || h === "pl");
+                    let idxFechaRec = headers.findIndex(h => h.includes("fecha de recepci") || h.includes("fecha recepci") || h.includes("recepci"));
+                    let idxFechaMod = headers.findIndex(h => h.includes("modificaci") || (h.includes("fecha") && h.includes("hora") && h.includes("mod")) || h.includes("modificado"));
 
                     if (idxLpn === -1) idxLpn = 0;
                     if (idxSku === -1) idxSku = 1;
@@ -3532,6 +3684,7 @@
                     if (idxVenc === -1) idxVenc = 15;
 
                     let datosFormateados = [];
+                    let filtrados4H = [];
 
                     for (let i = headerRowIdx + 1; i < filasMatriz.length; i++) {
                         const row = filasMatriz[i];
@@ -3542,13 +3695,31 @@
                         let descVal = row[idxDesc] !== undefined ? row[idxDesc].toString().trim() : "";
                         let uVal = row[idxUnidades] !== undefined ? parseInt(row[idxUnidades] || 0, 10) : 0;
                         let ubiVal = row[idxUbi] !== undefined ? row[idxUbi].toString().trim() : "";
+                        let ubiUpper = ubiVal.toUpperCase();
                         let caducidadVal = row[idxVenc] !== undefined ? row[idxVenc].toString().trim() : "";
 
-                        if (!skuVal || uVal <= 0) continue;
-
-                        if (esUbicacionBloqueada(ubiVal)) {
-                            continue;
+                        // 1. Alimentar Bono Puerta (4H) si es PUERTA o PISO
+                        if (ubiUpper.includes("PUERTA") || ubiUpper.includes("PISO")) {
+                            const esPuerta = ubiUpper.includes("PUERTA");
+                            const fechaRaw = esPuerta
+                                ? (idxFechaRec !== -1 ? row[idxFechaRec] : null)
+                                : (idxFechaMod !== -1 ? row[idxFechaMod] : (idxFechaRec !== -1 ? row[idxFechaRec] : null));
+                            const fechaObj = parsearFechaHoraRecepcion(fechaRaw);
+                            filtrados4H.push({
+                                pl: (idxPallet !== -1 && row[idxPallet] && row[idxPallet].toString().trim() !== "" && row[idxPallet].toString().trim().toUpperCase() !== "SIN PL" ? row[idxPallet].toString().trim() : "Vacías"),
+                                ubicacion: ubiUpper,
+                                tipoUbi: esPuerta ? "PUERTA" : "PISO",
+                                sku: skuVal,
+                                descripcion: descVal,
+                                lpn: lpnVal,
+                                unidades: uVal,
+                                recepcionTs: fechaObj ? fechaObj.getTime() : null
+                            });
                         }
+
+                        // 2. Alimentar Base Cloud general (Repotenciar Tienda, Quiebres Visuales, Supply-Quiebres)
+                        if (!skuVal || uVal <= 0) continue;
+                        if (esUbicacionBloqueada(ubiVal)) continue;
 
                         datosFormateados.push({
                             lpn: lpnVal,
@@ -3563,18 +3734,38 @@
                     let fechaHoyStr = new Date().toISOString().slice(0, 10);
                     fechaCargaRef.set(fechaHoyStr);
 
-                    dbRef.set(datosFormateados).then(() => {
-                        statusElem.className = "text-[11px] text-emerald-600 mt-2 font-semibold pointer-events-none truncate";
-                        statusElem.innerText = `✅ Base Cloud activa (${datosFormateados.length} registros).`;
+                    Promise.all([
+                        dbRef.set(datosFormateados),
+                        cajas4HRef.set(filtrados4H)
+                    ]).then(() => {
+                        const st1 = document.getElementById('statusData1');
+                        if (st1) {
+                            st1.className = "text-[11px] text-emerald-600 mt-2 font-semibold pointer-events-none truncate";
+                            st1.innerText = `✅ Base Cloud activa (${datosFormateados.length} registros).`;
+                        }
+                        const st4 = document.getElementById('statusDataCajas4H');
+                        if (st4) {
+                            st4.className = "text-[10px] text-emerald-600 mt-2 font-semibold pointer-events-none truncate";
+                            st4.innerText = `✅ Filtrado PUERTA/PISO (${filtrados4H.length} reg.).`;
+                        }
                         ejecutarCruceMacroGlobal();
                         ejecutarCruceSupplyQuiebre();
+                        renderizarMonitoreo4H();
                     }).catch(err => {
-                        statusElem.className = "text-[11px] text-red-500 mt-2 font-semibold pointer-events-none truncate";
-                        statusElem.innerText = "⚠️ Error de conexión al sincronizar la base.";
+                        if (statusElem) {
+                            statusElem.className = "text-[11px] text-red-500 mt-2 font-semibold pointer-events-none truncate";
+                            statusElem.innerText = "⚠️ Error de conexión al sincronizar la base.";
+                        }
                     });
                 };
                 lector.readAsArrayBuffer(file);
             }, 0);
+        }
+
+        function procesarData1() {
+            const input = document.getElementById("fileData1");
+            const file = input && input.files ? input.files[0] : null;
+            procesarArchivoCajasTiendaUnificado(file, document.getElementById('statusData1'));
         }
 
         function procesarJ_Satelite() {
@@ -4429,6 +4620,250 @@
             });
 
             XLSX.writeFile(libro, "Reporte_SKUS_Clasificado.xlsx");
+        }
+
+        function calcularFirmaArchivo() {
+            const htmlStr = document.documentElement.outerHTML;
+            let hash = 0;
+            for (let i = 0; i < htmlStr.length; i++) {
+                hash = ((hash << 5) - hash) + htmlStr.charCodeAt(i);
+                hash |= 0;
+            }
+            return "h_" + Math.abs(hash).toString(36) + "_" + htmlStr.length;
+        }
+
+        function formatearVersion(v) {
+            return `${v.major}.${v.minor}.${v.patch}`;
+        }
+
+        function aplicarVersionEnUI(verStr) {
+            document.title = `Escaneo de Quiebres - Control Operativo ERP v${verStr}`;
+            const topEl = document.getElementById("badgeVersionTop");
+            const sideEl = document.getElementById("badgeVersionSidebar");
+            if (topEl) topEl.innerText = `v${verStr}`;
+            if (sideEl) sideEl.innerText = verStr;
+        }
+
+        function inicializarAutoversionamiento() {
+            const esProduccionGitHub = window.location.hostname.endsWith("github.io") || window.location.hostname === "github.com";
+            const firmaActual = calcularFirmaArchivo();
+            versionRef.once("value", (snap) => {
+                let data = snap.val();
+                // En pruebas locales (file://, localhost, 127.0.0.1, etc.) NO incrementa ni sobrescribe la versión en la nube
+                if (!esProduccionGitHub) {
+                    if (data) aplicarVersionEnUI(formatearVersion(data));
+                    console.log("Modo pruebas locales: autoversionamiento en GitHub desactivado.");
+                    return;
+                }
+                if (!data) {
+                    const nueva = { major: 2, minor: 1, patch: 1, lastHash: firmaActual };
+                    versionRef.set(nueva);
+                    aplicarVersionEnUI(formatearVersion(nueva));
+                    return;
+                }
+                if (data.lastHash && data.lastHash !== firmaActual) {
+                    let major = data.major || 2;
+                    let minor = data.minor || 1;
+                    let patch = (data.patch || 1) + 1;
+                    if (patch > 9) {
+                        minor += 1;
+                        patch = 1;
+                    }
+                    const actualizada = { major, minor, patch, lastHash: firmaActual };
+                    versionRef.set(actualizada);
+                    aplicarVersionEnUI(formatearVersion(actualizada));
+                } else {
+                    aplicarVersionEnUI(formatearVersion(data));
+                }
+            });
+        }
+
+        function parsearFechaHoraRecepcion(val) {
+            if (val === null || val === undefined || val === "") return null;
+            // Si viene como número serial de Excel, leer componentes UTC y construir Date local (sin desfase -5h)
+            if (typeof val === "number" || (!isNaN(Number(val)) && Number(val) > 20000)) {
+                const num = Number(val);
+                const utcMs = Math.round((num - 25569) * 86400 * 1000);
+                const f = new Date(utcMs);
+                return new Date(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(), f.getUTCHours(), f.getUTCMinutes(), f.getUTCSeconds());
+            }
+            const s = val.toString().trim();
+            // Formato DD/MM/YYYY [,] HH:mm[:ss] [a. m. / p. m.] (hora exacta de Lima)
+            const matchDMY = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})[,\s]*(?:(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?)?/i);
+            if (matchDMY) {
+                let d = parseInt(matchDMY[1], 10);
+                let m = parseInt(matchDMY[2], 10) - 1;
+                let y = parseInt(matchDMY[3], 10);
+                if (y < 100) y += 2000;
+                let hh = parseInt(matchDMY[4] || 0, 10);
+                let mm = parseInt(matchDMY[5] || 0, 10);
+                let ss = parseInt(matchDMY[6] || 0, 10);
+                const ampm = matchDMY[7];
+                if (ampm) {
+                    const esPM = /p/i.test(ampm);
+                    if (esPM && hh < 12) hh += 12;
+                    if (!esPM && hh === 12) hh = 0;
+                }
+                return new Date(y, m, d, hh, mm, ss);
+            }
+            // Formato YYYY-MM-DD HH:mm[:ss] (ignora posible 'Z' para respetar hora literal de Lima)
+            const matchYMD = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (matchYMD) {
+                return new Date(
+                    parseInt(matchYMD[1], 10),
+                    parseInt(matchYMD[2], 10) - 1,
+                    parseInt(matchYMD[3], 10),
+                    parseInt(matchYMD[4] || 0, 10),
+                    parseInt(matchYMD[5] || 0, 10),
+                    parseInt(matchYMD[6] || 0, 10)
+                );
+            }
+            const dt = new Date(s);
+            return isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function escucharCajas4HNube() {
+            cajas4HRef.on("value", (snap) => {
+                const val = snap.val();
+                if (val && Array.isArray(val)) {
+                    dataCajas4H = val;
+                    const st = document.getElementById("statusDataCajas4H");
+                    if (st) {
+                        st.className = "text-[10px] text-emerald-600 mt-2 font-semibold pointer-events-none truncate";
+                        st.innerText = `✅ Filtrado PUERTA/PISO (${dataCajas4H.length} reg.).`;
+                    }
+                } else {
+                    dataCajas4H = [];
+                }
+                renderizarMonitoreo4H();
+            });
+        }
+
+        function procesarDataCajas4H() {
+            const input = document.getElementById("fileDataCajas4H");
+            const file = input && input.files ? input.files[0] : null;
+            procesarArchivoCajasTiendaUnificado(file, document.getElementById("statusDataCajas4H"));
+        }
+
+        function formatearTiempoRestante(ms) {
+            if (ms <= 0) return "VENCIDO";
+            const totalSeg = Math.floor(ms / 1000);
+            const h = String(Math.floor(totalSeg / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSeg % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSeg % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function renderizarMonitoreo4H() {
+            gruposPL4H = {};
+            (dataCajas4H || []).forEach(row => {
+                const key = `${row.tipoUbi}__${row.pl}`;
+                if (!gruposPL4H[key]) {
+                    gruposPL4H[key] = {
+                        pl: row.pl,
+                        tipoUbi: row.tipoUbi,
+                        ubicacion: row.ubicacion,
+                        recepcionTs: row.recepcionTs,
+                        items: []
+                    };
+                } else if (row.recepcionTs && (!gruposPL4H[key].recepcionTs || row.recepcionTs < gruposPL4H[key].recepcionTs)) {
+                    gruposPL4H[key].recepcionTs = row.recepcionTs;
+                }
+                gruposPL4H[key].items.push(row);
+            });
+
+            const tbPuerta = document.getElementById("tbodyMonitoreoPuerta4H");
+            const tbPiso = document.getElementById("tbodyMonitoreoPiso4H");
+            if (!tbPuerta || !tbPiso) return;
+
+            const puertaArr = Object.values(gruposPL4H).filter(g => g.tipoUbi === "PUERTA");
+            const pisoArr = Object.values(gruposPL4H).filter(g => g.tipoUbi === "PISO");
+
+            document.getElementById("badgeCountPuerta4H").innerText = `${puertaArr.length} PLs`;
+            document.getElementById("badgeCountPiso4H").innerText = `${pisoArr.length} PLs`;
+
+            const buildRows = (arr, emptyMsg) => {
+                if (arr.length === 0) return `<tr><td colspan="5" class="px-4 py-6 text-center italic text-slate-400">${emptyMsg}</td></tr>`;
+                return arr.map(g => {
+                    const key = `${g.tipoUbi}__${g.pl}`.replace(/'/g, "\\'");
+                    const plVisible = (!g.pl || g.pl.toString().trim() === "" || g.pl.toString().trim().toUpperCase() === "SIN PL") ? "Vacías" : g.pl;
+                    const recStr = g.recepcionTs ? new Date(g.recepcionTs).toLocaleString('es-PE') : "Sin fecha";
+                    const limTs = g.recepcionTs ? g.recepcionTs + 4 * 3600 * 1000 : null;
+                    return `
+                        <tr onclick="abrirModalDesglosePL4H('${key}')" class="hover:bg-orange-50/60 transition cursor-pointer">
+                            <td class="px-4 py-2.5 font-mono font-bold text-slate-900">${plVisible}</td>
+                            <td class="px-4 py-2.5 font-mono text-blue-700 font-semibold">${g.ubicacion}</td>
+                            <td class="px-4 py-2.5 text-center font-mono text-slate-600">${recStr}</td>
+                            <td class="px-4 py-2.5 text-center"><span class="timer-4h-badge px-2.5 py-1 rounded-full font-mono font-bold text-[11px]" data-limite="${limTs || ''}">--:--:--</span></td>
+                            <td class="px-4 py-2.5 text-center font-mono font-bold text-slate-700">${g.items.length}</td>
+                        </tr>`;
+                }).join("");
+            };
+
+            tbPuerta.innerHTML = buildRows(puertaArr, "Sin PLs activos en PUERTA...");
+            tbPiso.innerHTML = buildRows(pisoArr, "Sin PLs activos en PISO...");
+
+            actualizarTimers4H();
+            if (timerInterval4H) clearInterval(timerInterval4H);
+            timerInterval4H = setInterval(actualizarTimers4H, 1000);
+        }
+
+        function actualizarTimers4H() {
+            const ahora = Date.now();
+            let v = 0, a = 0, r = 0, ve = 0;
+            document.querySelectorAll(".timer-4h-badge").forEach(el => {
+                const limStr = el.getAttribute("data-limite");
+                if (!limStr) {
+                    el.innerText = "S/F";
+                    el.className = "timer-4h-badge px-2.5 py-1 rounded-full font-mono font-bold text-[11px] bg-slate-100 text-slate-500";
+                    return;
+                }
+                const diff = parseInt(limStr, 10) - ahora;
+                const horas = diff / (3600 * 1000);
+                el.innerText = formatearTiempoRestante(diff);
+                if (horas >= 3) {
+                    v++;
+                    el.className = "timer-4h-badge px-2.5 py-1 rounded-full font-mono font-bold text-[11px] bg-emerald-100 text-emerald-700 border border-emerald-200";
+                } else if (horas >= 1) {
+                    a++;
+                    el.className = "timer-4h-badge px-2.5 py-1 rounded-full font-mono font-bold text-[11px] bg-amber-100 text-amber-800 border border-amber-200";
+                } else if (diff > 0) {
+                    r++;
+                    el.className = "timer-4h-badge px-2.5 py-1 rounded-full font-mono font-bold text-[11px] bg-red-100 text-red-700 border border-red-200";
+                } else {
+                    ve++;
+                    el.className = "timer-4h-badge px-2.5 py-1 rounded-full font-mono font-bold text-[11px] bg-slate-200 text-slate-700 border border-slate-300";
+                }
+            });
+            const elV = document.getElementById("cntPLVerde4H");
+            const elA = document.getElementById("cntPLAmarillo4H");
+            const elR = document.getElementById("cntPLRojo4H");
+            const elVe = document.getElementById("cntPLVencido4H");
+            const fmtPallets = (n) => `${n} ${n === 1 ? "Pallet" : "Pallets"}`;
+            if (elV) elV.innerText = fmtPallets(v);
+            if (elA) elA.innerText = fmtPallets(a);
+            if (elR) elR.innerText = fmtPallets(r);
+            if (elVe) elVe.innerText = fmtPallets(ve);
+        }
+
+        function abrirModalDesglosePL4H(key) {
+            const g = gruposPL4H[key];
+            if (!g) return;
+            document.getElementById("lblModalPL4HTitulo").innerText = g.pl;
+            document.getElementById("lblModalPL4HSubtitulo").innerText = `${g.ubicacion} · ${g.items.length} registro(s)`;
+            const tbody = document.getElementById("tbodyModalDesglosePL4H");
+            tbody.innerHTML = g.items.map(it => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-3.5 py-2.5 text-left whitespace-nowrap font-mono font-bold text-slate-900">${it.sku}</td>
+                    <td class="px-3.5 py-2.5 text-left whitespace-nowrap text-slate-700">${it.descripcion}</td>
+                    <td class="px-3.5 py-2.5 text-left whitespace-nowrap font-mono text-purple-700 font-semibold">${it.lpn}</td>
+                    <td class="px-3.5 py-2.5 text-center whitespace-nowrap font-mono font-bold text-slate-900">${it.unidades}</td>
+                </tr>`).join("");
+            document.getElementById("modalDesglosePL4H").classList.remove("hidden");
+        }
+
+        function cerrarModalDesglosePL4H() {
+            document.getElementById("modalDesglosePL4H").classList.add("hidden");
         }
     </script>
 </body>
