@@ -815,7 +815,13 @@
                                 Vencido: <b id="cntPLVencido4H" class="font-mono font-bold">0 Pallets</b>
                             </span>
                         </div>
-                        <div class="text-[11px] font-semibold text-slate-500">Haz clic en un PL para ver su desglose</div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button type="button" id="btnEliminarPLsSeleccionados4H" onclick="eliminarPalletsSeleccionados4H()" class="hidden bg-red-600 hover:bg-red-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition shadow-2xs cursor-pointer flex items-center gap-1.5">
+                                <span>🗑️</span>
+                                <span>Eliminar seleccionados (<span id="cntPLsMarcados4H">0</span>)</span>
+                            </button>
+                            <div class="text-[11px] font-semibold text-slate-500">Haz clic en un PL para ver su desglose</div>
+                        </div>
                     </div>
 
                     <div class="p-4 space-y-5">
@@ -829,6 +835,9 @@
                                 <table class="min-w-[750px] w-full text-left border-collapse">
                                     <thead class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold sticky top-0 border-b border-slate-200">
                                         <tr>
+                                            <th class="px-3 py-2.5 w-10 text-center">
+                                                <input type="checkbox" id="chkAllPuerta4H" onchange="toggleTodosPLs4H('PUERTA', this.checked)" title="Marcar todos los PLs de PUERTA" class="w-3.5 h-3.5 accent-orange-600 cursor-pointer rounded">
+                                            </th>
                                             <th class="px-4 py-2.5">PL (Pallet)</th>
                                             <th class="px-4 py-2.5">Ubicación</th>
                                             <th class="px-4 py-2.5 text-center">Fecha Recepción</th>
@@ -837,7 +846,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="tbodyMonitoreoPuerta4H" class="divide-y divide-slate-100 text-xs">
-                                        <tr><td colspan="5" class="px-4 py-6 text-center italic text-slate-400">Cargue Cajas_Tienda para monitorear PLs en PUERTA...</td></tr>
+                                        <tr><td colspan="6" class="px-4 py-6 text-center italic text-slate-400">Cargue Cajas_Tienda para monitorear PLs en PUERTA...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -853,6 +862,9 @@
                                 <table class="min-w-[750px] w-full text-left border-collapse">
                                     <thead class="bg-slate-50/90 text-slate-500 uppercase text-[11px] font-semibold sticky top-0 border-b border-slate-200">
                                         <tr>
+                                            <th class="px-3 py-2.5 w-10 text-center">
+                                                <input type="checkbox" id="chkAllPiso4H" onchange="toggleTodosPLs4H('PISO', this.checked)" title="Marcar todos los PLs de PISO" class="w-3.5 h-3.5 accent-orange-600 cursor-pointer rounded">
+                                            </th>
                                             <th class="px-4 py-2.5">PL (Pallet)</th>
                                             <th class="px-4 py-2.5">Ubicación</th>
                                             <th class="px-4 py-2.5 text-center">Fecha y Hora Modificación</th>
@@ -861,7 +873,7 @@
                                         </tr>
                                     </thead>
                                     <tbody id="tbodyMonitoreoPiso4H" class="divide-y divide-slate-100 text-xs">
-                                        <tr><td colspan="5" class="px-4 py-6 text-center italic text-slate-400">Cargue Cajas_Tienda para monitorear PLs en PISO...</td></tr>
+                                        <tr><td colspan="6" class="px-4 py-6 text-center italic text-slate-400">Cargue Cajas_Tienda para monitorear PLs en PISO...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -1183,12 +1195,12 @@
         <div onclick="event.stopPropagation();" class="bg-white rounded-2xl shadow-2xl p-5 max-w-6xl w-full space-y-3 border border-slate-200">
             <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-2">
                 <div>
-                    <h3 class="font-bold text-sm text-slate-900">Desglose de PL: <span id="lblModalPL4HTitulo" class="font-mono text-promart"></span></h3>
+                    <h3 class="font-bold text-sm text-slate-900 cursor-pointer select-none" title="Doble clic para volver al código de barras del PL" ondblclick="restaurarBarcodePL4H()">Desglose de PL: <span id="lblModalPL4HTitulo" class="font-mono text-promart"></span></h3>
                     <p id="lblModalPL4HSubtitulo" class="text-[11px] text-slate-500"></p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <div id="contenedorBarcodePL4H" class="bg-white px-2 py-1 rounded-lg border border-slate-200">
-                        <svg id="barcodePL4H"></svg>
+                    <div id="contenedorBarcodePL4H" class="bg-white px-3.5 py-2 rounded-xl border border-slate-200 flex flex-col items-center shrink-0">
+                        <svg id="barcodePL4H" class="w-[260px] sm:w-[320px] h-auto"></svg>
                     </div>
                     <button type="button" onclick="cerrarModalDesglosePL4H()" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 cursor-pointer">✕</button>
                 </div>
@@ -1241,6 +1253,8 @@
         let dataCajas4H = [];
         let gruposPL4H = {};
         let timerInterval4H = null;
+        let plModalActivo4H = "";
+        let plsSeleccionados4H = new Set();
 
         let data1Cargada = false;
         let inventarioData1 = [];     
@@ -2481,8 +2495,8 @@
                         let ubicacionFisicaLpn = lpnMatchCajas && lpnMatchCajas.ubicacion ? lpnMatchCajas.ubicacion : "RESERVA";
                         if (esUbicacionBloqueada(ubicacionFisicaLpn)) return;
                         
-                        let fvLpnFila = lpnMatchCajas ? (lpnMatchCajas.vencimiento || "") : "";
-                        let fvFormateada = formatearAFechaDDMMYYYY(fvLpnFila);
+                        let fvFila = lpnMatchCajas ? (lpnMatchCajas.vencimiento || "") : "";
+                        let fvFormateada = formatearAFechaDDMMYYYY(fvFila);
                         let tieneFVValida = fvFormateada && fvFormateada !== "" && fvFormateada !== "SIN FECHA";
 
                         let badgeFifoHtml = ""; 
@@ -2526,10 +2540,10 @@
                                         let itemRfEnCajas = inventarioData1.find(i => i.lpn && i.lpn.toString().trim().toUpperCase().includes(bajadaDispo.lpn.replace(/^TLPN/, "")));
                                         let fvOtroLpn = itemRfEnCajas ? itemRfEnCajas.vencimiento : "";
 
-                                        let fechaOriginalSugerida = parsearFechaEspanol(fvLpnFila);
+                                        let fechaOriginalSugerida = parsearFechaEspanol(fvFila);
                                         let fechaConsumidaReal = parsearFechaEspanol(fvOtroLpn);
 
-                                        if (fvOtroLpn && (fvOtroLpn === fvLpnFila || fechaConsumidaReal.getTime() <= fechaOriginalSugerida.getTime())) {
+                                        if (fvOtroLpn && (fvOtroLpn === fvFila || fechaConsumidaReal.getTime() <= fechaOriginalSugerida.getTime())) {
                                             badgeFifoHtml = `<span class="bg-orange-50 text-orange-800 border border-orange-200 font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1">🟠 Misma FV</span>`;
                                             textoEstadoExport = "LPN con la misma FV";
                                         } else {
@@ -3073,7 +3087,7 @@
             }
         }
 
-        function cancelarRegistro() {
+        function cancelarRegistro(enfocar = true) {
             if (document.activeElement) document.activeElement.blur();
             document.getElementById('barcodeInput').value = "";
             document.getElementById('cantidadInput').value = "";
@@ -3082,10 +3096,12 @@
             document.getElementById('containerResetBtn').className = "hidden";
             document.getElementById('avisoAdvertenciaStock').className = "hidden";
             lotesFiltradosTurno = [];
-            requestAnimationFrame(() => {
-                const bInput = document.getElementById('barcodeInput');
-                if (bInput) bInput.focus();
-            });
+            if (enfocar) {
+                requestAnimationFrame(() => {
+                    const bInput = document.getElementById('barcodeInput');
+                    if (bInput) bInput.focus();
+                });
+            }
         }
 
         function prepararDataExcelRepotenciar() {
@@ -3132,7 +3148,7 @@
                     let ubiFisica = lpnMatchCajas && lpnMatchCajas.ubicacion ? lpnMatchCajas.ubicacion : "RESERVA";
                     if (esUbicacionBloqueada(ubiFisica)) return;
 
-                    let fvLpnFila = lpnMatchCajas ? (lpnMatchCajas.vencimiento || "") : "";
+                    let fvFila = lpnMatchCajas ? (lpnMatchCajas.vencimiento || "") : "";
 
                     let esRepuestoItem = subItem.esRepuestoFlag || false;
 
@@ -3147,7 +3163,7 @@
                         "Ubicación": ubiFisica,
                         "Descripción": descLimpia,
                         "Cant": subItem.cant,
-                        "FV": formatearAFechaDDMMYYYY(fvLpnFila),
+                        "FV": formatearAFechaDDMMYYYY(fvFila),
                         "Estado": subItem.estadoExport || "Pendiente",
                         "LPN Consumido": subItem.lpnConsumidoExport || ""
                     });
@@ -3426,7 +3442,7 @@
                                     let tConsumida = (fechaConsumidaReal instanceof Date && !isNaN(fechaConsumidaReal.getTime())) ? fechaConsumidaReal.getTime() : 9999999999999;
                                     let tSugerida = (fechaOriginalSugerida instanceof Date && !isNaN(fechaOriginalSugerida.getTime())) ? fechaOriginalSugerida.getTime() : 9999999999999;
 
-                                    if (fvOtroLpn && (fvOtroLpn === fvLpnFila || tConsumida <= tSugerida)) {
+                                    if (fvOtroLpn && (fvOtroLpn === fvFila || tConsumida <= tSugerida)) {
                                         estadoFila = "Misma FV";
                                         estadoTextoPlano = "LPN con la misma FV";
                                     } else {
@@ -3625,8 +3641,9 @@
                 estado: "Pendiente",
                 timestamp: new Date().toLocaleString()
             }).then(() => {
+                if (document.activeElement) document.activeElement.blur();
                 cerrarModalReporteIncidencia();
-                cancelarRegistro();
+                cancelarRegistro(false);
                 
                 document.getElementById('iconoNotificacionDinamico').innerText = "✔";
                 document.getElementById('iconoNotificacionDinamico').className = "w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-xl font-bold";
@@ -3648,6 +3665,12 @@
                 if (passInput) {
                     passInput.value = "";
                     passInput.focus();
+                }
+            } else if (rolUsuarioActivo === 'asistente') {
+                const vista = document.getElementById("selectVistaAsistente");
+                if (vista && vista.value === "escaneo") {
+                    const bInput = document.getElementById('barcodeInput');
+                    if (bInput) bInput.focus();
                 }
             }
         }
@@ -3789,6 +3812,12 @@
 
                     let fechaHoyStr = new Date().toISOString().slice(0, 10);
                     fechaCargaRef.set(fechaHoyStr);
+
+                    plsSeleccionados4H.clear();
+                    const chkPta = document.getElementById("chkAllPuerta4H");
+                    const chkPis = document.getElementById("chkAllPiso4H");
+                    if (chkPta) chkPta.checked = false;
+                    if (chkPis) chkPis.checked = false;
 
                     Promise.all([
                         dbRef.set(datosFormateados),
@@ -4647,25 +4676,52 @@
             const badgeTop = document.getElementById("badgeVersionTop");
             const badgeSide = document.getElementById("badgeVersionSidebar");
 
-            versionRef.once("value", (snap) => {
-                let actual = snap.val();
-                if (!actual || typeof actual !== "string") {
-                    actual = VERSION_BASE;
-                    versionRef.set(actual);
-                }
-                if (badgeTop) badgeTop.innerText = "v" + actual;
-                if (badgeSide) badgeSide.innerText = actual;
-                document.title = `Escaneo de Quiebres - Control Operativo ERP v${actual}`;
-            });
+            const aplicarVersion = (v) => {
+                if (!v) return;
+                if (badgeTop) badgeTop.innerText = "v" + v;
+                if (badgeSide) badgeSide.innerText = v;
+                document.title = `Escaneo de Quiebres - Control Operativo ERP v${v}`;
+            };
+
+            const incrementarPatch = (v) => {
+                const p = (v || VERSION_BASE).split('.').map(n => parseInt(n, 10) || 0);
+                while (p.length < 3) p.push(0);
+                p[2] += 1;
+                return `${p[0]}.${p[1]}.${p[2]}`;
+            };
 
             versionRef.on("value", (snap) => {
-                const v = snap.val();
-                if (v) {
-                    if (badgeTop) badgeTop.innerText = "v" + v;
-                    if (badgeSide) badgeSide.innerText = v;
-                    document.title = `Escaneo de Quiebres - Control Operativo ERP v${v}`;
-                }
+                const val = snap.val();
+                const ver = (typeof val === "object" && val !== null) ? val.version : val;
+                if (ver) aplicarVersion(ver);
             });
+
+            // Consulta el último commit de index.html en GitHub (solo si se abre en web/GitHub)
+            fetch("https://api.github.com/repos/nmm10304-del/QuiebresVisuales/commits?path=index.html&per_page=1", { cache: "no-store" })
+                .then(r => r.ok ? r.json() : null)
+                .then(commits => {
+                    const ultimoSha = (Array.isArray(commits) && commits[0] && commits[0].sha) ? commits[0].sha : null;
+                    versionRef.once("value", (snap) => {
+                        const raw = snap.val();
+                        let actual = (typeof raw === "object" && raw !== null) ? (raw.version || VERSION_BASE) : (raw || VERSION_BASE);
+                        let shaGuardado = (typeof raw === "object" && raw !== null) ? (raw.lastSha || "") : "";
+
+                        if (ultimoSha && ultimoSha !== shaGuardado) {
+                            actual = incrementarPatch(actual);
+                            versionRef.set({ version: actual, lastSha: ultimoSha });
+                        } else if (!raw) {
+                            versionRef.set({ version: actual, lastSha: ultimoSha || "" });
+                        }
+                        aplicarVersion(actual);
+                    });
+                })
+                .catch(() => {
+                    versionRef.once("value", (snap) => {
+                        const raw = snap.val();
+                        const actual = (typeof raw === "object" && raw !== null) ? (raw.version || VERSION_BASE) : (raw || VERSION_BASE);
+                        aplicarVersion(actual);
+                    });
+                });
         }
 
         // ================= MÓDULO MONITOREO DE TIEMPOS - BONO PUERTA (4H) =================
@@ -4771,14 +4827,19 @@
 
             const pintarFilas = (tbody, lista, tipo) => {
                 if (lista.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center italic text-slate-400">Sin PLs registrados en ${tipo}...</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center italic text-slate-400">Sin PLs registrados en ${tipo}...</td></tr>`;
                     return;
                 }
                 tbody.innerHTML = lista.map(g => {
-                    const plKey = `${g.tipoUbi}||${g.pl}`.replace(/'/g, "\\'");
+                    const rawKey = `${g.tipoUbi}||${g.pl}`;
+                    const plKey = rawKey.replace(/'/g, "\\'");
+                    const isChecked = plsSeleccionados4H.has(rawKey) ? 'checked' : '';
                     const fechaStr = g.recepcionTs ? new Date(g.recepcionTs).toLocaleString('es-PE') : "Sin fecha";
                     return `
-                        <tr onclick="abrirModalDesglosePL4H('${plKey}')" data-plkey="${g.tipoUbi}||${g.pl}" data-tipo="${g.tipoUbi}" data-rectts="${g.recepcionTs || ''}" class="cursor-pointer transition bg-white hover:bg-slate-50">
+                        <tr onclick="abrirModalDesglosePL4H('${plKey}')" data-plkey="${rawKey}" data-tipo="${g.tipoUbi}" data-rectts="${g.recepcionTs || ''}" class="cursor-pointer transition bg-white hover:bg-slate-50">
+                            <td class="px-3 py-2.5 text-center" onclick="event.stopPropagation();">
+                                <input type="checkbox" ${isChecked} onchange="toggleSeleccionPL4H('${plKey}', this.checked)" class="w-3.5 h-3.5 accent-orange-600 cursor-pointer rounded">
+                            </td>
                             <td class="px-4 py-2.5 font-mono font-bold text-slate-900">${g.pl}</td>
                             <td class="px-4 py-2.5 font-mono font-semibold text-indigo-600">${g.ubicacion}</td>
                             <td class="px-4 py-2.5 text-center font-mono text-slate-700">${fechaStr}</td>
@@ -4797,6 +4858,10 @@
             if (bPuerta) bPuerta.innerText = `${listaPuerta.length} PLs`;
             if (bPiso) bPiso.innerText = `${listaPiso.length} PLs`;
 
+            for (const k of Array.from(plsSeleccionados4H)) {
+                if (!gruposPL4H[k]) plsSeleccionados4H.delete(k);
+            }
+            actualizarBotonEliminarPLs4H();
             actualizarSemaforoContadores4H();
             if (timerInterval4H) clearInterval(timerInterval4H);
             timerInterval4H = setInterval(actualizarSemaforoContadores4H, 1000);
@@ -4874,44 +4939,124 @@
             if (ex) ex.innerText = `${cVencido} Pallets`;
         }
 
+        function renderizarBarcodeModal4H(valor, tipoLabel) {
+            const barcodeWrap = document.getElementById("contenedorBarcodePL4H");
+            const barcodeSvg = document.getElementById("barcodePL4H");
+            const lblTipo = document.getElementById("lblBarcodeTipoPL4H");
+            const cleanVal = (valor || "").toString().trim();
+            if (!barcodeWrap || !barcodeSvg) return;
+            if (cleanVal && typeof JsBarcode !== "undefined") {
+                try {
+                    barcodeWrap.classList.remove("hidden");
+                    JsBarcode("#barcodePL4H", cleanVal, {
+                        format: "CODE128",
+                        width: 2.2,
+                        height: 58,
+                        displayValue: true,
+                        fontSize: 14,
+                        textMargin: 3,
+                        margin: 4
+                    });
+                } catch (e) {
+                    barcodeWrap.classList.add("hidden");
+                }
+            } else {
+                barcodeWrap.classList.add("hidden");
+            }
+        }
+
+        function restaurarBarcodePL4H() {
+            document.querySelectorAll("#tbodyModalDesglosePL4H tr").forEach(tr => {
+                tr.classList.remove("bg-orange-50", "ring-1", "ring-orange-300");
+            });
+            document.querySelectorAll("#tbodyModalDesglosePL4H .celda-lpn-4h").forEach(td => {
+                td.classList.remove("bg-orange-200/80", "text-orange-950");
+            });
+            if (plModalActivo4H) {
+                renderizarBarcodeModal4H(plModalActivo4H, "PL (CODE128)");
+            }
+        }
+
+        function seleccionarLpnBarcode4H(lpnVal, tdElem) {
+            const cleanLpn = (lpnVal || "").toString().trim();
+            if (!cleanLpn || cleanLpn === "-") return;
+            document.querySelectorAll("#tbodyModalDesglosePL4H tr").forEach(tr => {
+                tr.classList.remove("bg-orange-50", "ring-1", "ring-orange-300");
+            });
+            document.querySelectorAll("#tbodyModalDesglosePL4H .celda-lpn-4h").forEach(td => {
+                td.classList.remove("bg-orange-200/80", "text-orange-950");
+            });
+            if (tdElem) {
+                tdElem.classList.add("bg-orange-200/80", "text-orange-950");
+                const tr = tdElem.closest("tr");
+                if (tr) tr.classList.add("bg-orange-50", "ring-1", "ring-orange-300");
+            }
+            renderizarBarcodeModal4H(cleanLpn, "LPN (CODE128)");
+        }
+
+        function toggleSeleccionPL4H(plKey, isChecked) {
+            if (isChecked) plsSeleccionados4H.add(plKey);
+            else plsSeleccionados4H.delete(plKey);
+            actualizarBotonEliminarPLs4H();
+        }
+
+        function toggleTodosPLs4H(tipoUbi, isChecked) {
+            Object.values(gruposPL4H).forEach(g => {
+                if (g.tipoUbi === tipoUbi) {
+                    const k = `${g.tipoUbi}||${g.pl}`;
+                    if (isChecked) plsSeleccionados4H.add(k);
+                    else plsSeleccionados4H.delete(k);
+                }
+            });
+            const tbodyId = tipoUbi === "PUERTA" ? "tbodyMonitoreoPuerta4H" : "tbodyMonitoreoPiso4H";
+            document.querySelectorAll(`#${tbodyId} input[type='checkbox']`).forEach(chk => {
+                chk.checked = isChecked;
+            });
+            actualizarBotonEliminarPLs4H();
+        }
+
+        function actualizarBotonEliminarPLs4H() {
+            const btn = document.getElementById("btnEliminarPLsSeleccionados4H");
+            const cnt = document.getElementById("cntPLsMarcados4H");
+            if (!btn || !cnt) return;
+            const n = plsSeleccionados4H.size;
+            cnt.innerText = n;
+            if (n > 0) btn.classList.remove("hidden");
+            else btn.classList.add("hidden");
+        }
+
+        function eliminarPalletsSeleccionados4H() {
+            if (plsSeleccionados4H.size === 0) return;
+            const eliminados = new Set(plsSeleccionados4H);
+            const nuevaLista = (dataCajas4H || []).filter(item => !eliminados.has(`${item.tipoUbi}||${item.pl}`));
+            plsSeleccionados4H.clear();
+            const chkPuerta = document.getElementById("chkAllPuerta4H");
+            const chkPiso = document.getElementById("chkAllPiso4H");
+            if (chkPuerta) chkPuerta.checked = false;
+            if (chkPiso) chkPiso.checked = false;
+            dataCajas4H = nuevaLista;
+            cajas4HRef.set(nuevaLista.length > 0 ? nuevaLista : null).then(() => {
+                renderizarMonitoreo4H();
+            });
+        }
+
         function abrirModalDesglosePL4H(plKey) {
             const g = gruposPL4H[plKey];
             if (!g) return;
+            plModalActivo4H = (g.pl || "").toString().trim();
             document.getElementById("lblModalPL4HTitulo").innerText = g.pl;
-            document.getElementById("lblModalPL4HSubtitulo").innerText = `Ubicación: ${g.ubicacion} | Total registros: ${g.items.length}`;
-
-            // Generar código de barras para el PL si es válido (no "Vacías")
-            const barcodeWrap = document.getElementById("contenedorBarcodePL4H");
-            const barcodeSvg = document.getElementById("barcodePL4H");
-            const plVal = (g.pl || "").toString().trim();
-            if (barcodeWrap && barcodeSvg) {
-                if (plVal && plVal.toLowerCase() !== "vacías" && plVal.toLowerCase() !== "vacias" && typeof JsBarcode !== "undefined") {
-                    try {
-                        barcodeWrap.classList.remove("hidden");
-                        JsBarcode("#barcodePL4H", plVal, {
-                            format: "CODE128",
-                            width: 1.5,
-                            height: 36,
-                            displayValue: true,
-                            fontSize: 11,
-                            margin: 2
-                        });
-                    } catch (e) {
-                        barcodeWrap.classList.add("hidden");
-                    }
-                } else {
-                    barcodeWrap.classList.add("hidden");
-                }
-            }
-
+            document.getElementById("lblModalPL4HSubtitulo").innerText = `Ubicación: ${g.ubicacion} | Total registros: ${g.items.length} (doble clic en un LPN para ver su código)`;
+            renderizarBarcodeModal4H(plModalActivo4H, "PL (CODE128)");
             const tbody = document.getElementById("tbodyModalDesglosePL4H");
             tbody.innerHTML = g.items.map(it => {
                 const modStr = it.fechaModificacion || (it.recepcionTs ? new Date(it.recepcionTs).toLocaleString('es-PE') : "-");
+                const lpnVal = (it.lpn || "-").toString();
+                const lpnEsc = lpnVal.replace(/'/g, "\\'");
                 return `
-                    <tr class="hover:bg-slate-50">
+                    <tr class="hover:bg-slate-50 transition">
                         <td class="px-3.5 py-2.5 text-center font-mono font-bold text-slate-900 whitespace-nowrap">${it.sku}</td>
                         <td class="px-3.5 py-2.5 text-left text-slate-700 whitespace-nowrap">${it.descripcion || '-'}</td>
-                        <td class="px-3.5 py-2.5 text-center font-mono text-purple-700 font-semibold whitespace-nowrap">${it.lpn || '-'}</td>
+                        <td class="celda-lpn-4h px-3.5 py-2.5 text-center font-mono text-purple-700 font-semibold whitespace-nowrap cursor-pointer select-none rounded transition" title="Doble clic para mostrar el CODE128 de este LPN" ondblclick="seleccionarLpnBarcode4H('${lpnEsc}', this)">${lpnVal}</td>
                         <td class="px-3.5 py-2.5 text-center font-mono font-bold text-slate-900 whitespace-nowrap">${it.unidades || 0}</td>
                         <td class="px-3.5 py-2.5 text-center font-mono text-slate-600 whitespace-nowrap">${modStr}</td>
                         <td class="px-3.5 py-2.5 text-center font-mono font-semibold text-slate-700 whitespace-nowrap">${it.usuario || '-'}</td>
